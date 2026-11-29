@@ -201,6 +201,7 @@ bool ChemDb::addSecondaryStructure(int molid) {
 #ifdef OBCHEM
 // OBCHEM is used to remove code when building qtgramps, since it can read PDB files on it's own
 //  as of 12/2009 that feature is disabled in qtgramps.
+#include <openbabel/plugin.h>
 using namespace OpenBabel;
 int ChemDb::readFile(QString file, QString type) {
 // read molecule file and add to database
@@ -222,6 +223,7 @@ int ChemDb::readFile(QString file, QString type) {
     qDebug() << TR("can not open file") << file;
     return false;
   }
+  EnableStaticPlugins();
   int fsize = QFile(file).size();
   OBMol mol;
   OBConversion conv;

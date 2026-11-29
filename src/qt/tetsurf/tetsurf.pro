@@ -2,14 +2,7 @@ TARGET = dbsurf
 
 TEMPLATE += app
 CONFIG += console
-QT += sql core widgets #opengl
-isEqual(QT_MAJOR_VERSION, 5): {
-  cache()
-  QMAKE_CXXFLAGS += -DQT5
-#  QT +=	webkitwidgets
-#} else {
-#  QT +=	webkit
-}
+QT += sql core widgets
 macx {
   CONFIG -= app_bundle
   QMAKE_MAC_SDK = macosx

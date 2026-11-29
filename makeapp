@@ -1,14 +1,14 @@
+#!bin/bash
 # to make app bundle from qtcreator build
-
-#QT=${HOME}/Qt5/5.3/clang_64/
-#BUILD=qt5_3-Debug
 
 QT=${HOME}/Qt/5.15.2/clang_64/
 BUILD=Desktop_Qt_5_15_2_clang_64bit-Debug
 
-rm -rf gmol.app
+sudo rm -rf gmol.app
 cp -r ./src/build-gmol-${BUILD}/gmol.app .
-EXE=gmol.app/Contents/MacOS/
+EXE=gmol.app/Contents/MacOS
+FRAMEWORKS=gmol.app/Contents/Frameworks
+PLUGINS=gmol.app/Contents/PlugIns
 
 cp src/qt/build-dbchem-${BUILD}/dbchem ${EXE}
 cp src/qt/build-tetsurf-${BUILD}/dbsurf ${EXE}
@@ -16,6 +16,31 @@ cp -r src/build-gramps-${BUILD}/gramps ${EXE}
 
 cp -r lib/* gmol.app/Contents/Resources
 
-${QT}/bin/macdeployqt gmol.app -executable=${EXE}/dbchem -executable=${EXE}/dbsurf # -verbose=2
-cp /opt/local/lib/gcc15/libgfortran.5.dylib gmol.app/Contents/Frameworks
-#cp /usr/local/lib/libopenbabel.8.dylib      gmol.app/Contents/Frameworks
+${QT}/bin/macdeployqt gmol.app \
+  -libpath=$QT/lib \
+  -libpath=/opt/local/lib \
+  -libpath=${HOME}/Qt/5.15.2/clang_64/lib/ \
+  -executable=${EXE}/dbchem \
+  -executable=${EXE}/dbsurf \
+
+# gramps has some hard-coded dependencies.  change those.
+install_name_tool \
+  -change /usr/local/opt/ftgl/lib/libftgl.2.dylib @loader_path/../Frameworks/libftgl.2.dylib \
+  ${EXE}/gramps
+install_name_tool \
+  -add_rpath @loader_path/../Frameworks \
+  ${EXE}/gramps
+
+# and some Frameowks not picked up by macdeployqt
+cp /usr/local/opt/brotli/lib/libbrotlicommon.1.dylib ${FRAMEWORKS}
+
+# lots of 5.15 Frameworks needed by 5.212.0 WekKit and WebKitWidgets not detected by macdeployqt
+QT_LIB="/Users/tj/Qt/5.15.2/clang_64/lib"
+otool -L "${FRAMEWORKS}/QtWebKit.framework/Versions/5/QtWebKit" "${FRAMEWORKS}/QtWebKitWidgets.framework/Versions/5/QtWebKitWidgets" \
+  | grep -o "Qt[A-Za-z0-9_]*\.framework" | sort -u | while read fw; do
+    if [ ! -d "${FRAMEWORKS}/$fw" ] && [ -d "$QT_LIB/$fw" ]; then
+      #echo "Copying $fw..."
+      cp -R "$QT_LIB/$fw" "${FRAMEWORKS}/"
+      ls -tad "$QT_LIB/$fw"
+    fi
+  done

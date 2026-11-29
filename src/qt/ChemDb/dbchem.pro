@@ -5,13 +5,8 @@ QMAKE_CXXFLAGS     += -DOBCHEM -DDEBUG -DPDBREADER
 QT += sql \
     opengl \
     network
-isEqual(QT_MAJOR_VERSION, 5): {
-cache()
+
 QMAKE_CXXFLAGS += -DQT5
-#QT +=  webkitwidgets
-#} else {
-#QT += webkit
-}
 unix:!macx {
  CONFIG += debug
  INCLUDEPATH  += /usr/include/openbabel-2.0 ../
@@ -24,7 +19,8 @@ CONFIG += console
 macx {
  QMAKE_MACOSX_DEPLOYMENT_TARGET = 12.0
  CONFIG += glu #c++17
- INCLUDEPATH  += /usr/local/include/openbabel3/ ../
+ #INCLUDEPATH  += /usr/local/include/openbabel3/ ../
+ INCLUDEPATH  += ${HOME}/Documents/ob-minimal/include/openbabel3 ../
  QMAKE_CXXFLAGS     += -D__APPLE__  -std=c++11
  #QMAKE_CXXFLAGS     += -mmacosx-version-min=12.1
  #QMAKE_CXXFLAGS     += -Wno-gnu-inline-cpp-without-extern -Wno-c++11-extensions
@@ -39,8 +35,10 @@ SOURCES       = main.cpp \
                 ../db.cpp \
                 dbchem.cpp
 macx {
- LIBS         += -L/usr/local/lib/ -lopenbabel
+ #LIBS         += -L/usr/local/lib/ -lopenbabel
+ LIBS          += ${HOME}/Documents/ob-minimal/lib/libopenbabel.a  ${HOME}/Documents/ob-minimal/lib/libinchi.a -lz
  #LIBS         += -L${HOME}/Documents/openbabel/lib -l openbabel /opt/local/lib/libz.a
+ QMAKE_RPATHDIR += /usr/local/lib/
 }
 unix:!macx {
  LIBS         += -L/usr/local/lib/ -lopenbabel

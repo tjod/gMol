@@ -75,7 +75,6 @@ macx {
 #       QMAKE_CXXFLAGS += -isysroot $$QMAKE_MAC_SDK_PATH
 #       QMAKE_OBJECTIVE_CFLAGS += -isysroot $$QMAKE_MAC_SDK_PATH
 #       QMAKE_LFLAGS += -isysroot $$QMAKE_MAC_SDK_PATH
-   QMAKE_LFLAGS += -Wl,-rpath,@executable_path/../Frameworks
    INCLUDEPATH += /opt/local/include
    INCLUDEPATH += /usr/local/include # use with Qt5.15
    INCLUDEPATH += /usr/local/include/QtWebKitWidgets # use with Qt5.15
@@ -86,10 +85,15 @@ macx {
     -framework OPENGL # -framework GLUT
    LIBS += -F/usr/local/lib -framework QtWebKit -framework QtWebKitWidgets # use with Qt5.15
    #LIBS += -L/opt/local/lib/openssl-1.1 -lssl -lcrypto # use with Qt5.15
-   QMAKE_RPATHDIR += /usr/local/lib/ # use with Qt5.15
-   #QMAKE_RPATHDIR += /usr/local/lib/QtWebKit.framework # use with Qt5.15
-   #QMAKE_RPATHDIR += /usr/local/lib/QtWebKitWidgets.framework  # use with Qt5.15
-   QMAKE_RPATHDIR += /Users/tj/Qt/5.15.2/clang_64/lib
+
+   QMAKE_LFLAGS += -Wl,-rpath,@executable_path/../Frameworks
+   QMAKE_RPATHDIR += /Users/tj/Qt/5.15.2/clang_64/lib/
+   QMAKE_RPATHDIR += /opt/local/lib/
+   QMAKE_RPATHDIR += /opt/local/lib/gcc15 # for libgfortran
+   QMAKE_RPATHDIR += /usr/local/lib/
+   #QMAKE_RPATHDIR += /usr/local/lib/QtWebKit.framework # use with Qt5.212.0
+   #QMAKE_RPATHDIR += /usr/local/lib/QtWebKitWidgets.framework  # use with Qt5.212.0
+
    ICON = gmol.icns
    QMAKE_CXXFLAGS += -D__APPLE__
    #QMAKE_MAC_SDK = macosx13.1
