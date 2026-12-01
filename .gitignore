@@ -12,6 +12,7 @@ misc/
 *.a
 *.bak
 *.save
+*.pov
 gramps.deb
 src/gramps/gramps
 moc_*
