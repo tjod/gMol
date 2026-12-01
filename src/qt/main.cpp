@@ -65,7 +65,7 @@ int main(int argc, char *argv[]) {
     if (argc > 0 && argv[1]) {
         mainWindow->openFile(argv[1]);
     } else {
-        mainWindow->setWindowTitle("gMol v1.85");
+        mainWindow->setWindowTitle("gMol v1.9");
     }
     QObject::connect(app, SIGNAL(aboutToQuit()), mainWindow, SLOT(save()));
 
