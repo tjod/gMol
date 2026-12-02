@@ -2068,12 +2068,13 @@ C set material seperately
            Else
              if (iid.gt.0)nbits = trpat(0.0);
            End If
-           call g0material(R, G, B, alpha, ambient, diffuse, specular,
-     &      emissive, shiny, 0, g0bfrgb)
+
            if (backface .ne. 0) Then
              call g0material(R, G, B, alpha, ambient, diffuse, specular,
      &       emissive, shiny, backface, g0bfrgb)
            End If
+           call g0material(R, G, B, alpha, ambient, diffuse, specular,
+     &       emissive, shiny, 0, g0bfrgb)
           End If
 C        END IF
         return
