@@ -1,0 +1,31 @@
+Important: gmol.app bundle is compiled using Apple/Intel but works well under Rosetta on Apple/M-series systems
+
+Fixes and additions to gmol:
+. fixed download (File/Open URL) of pdb files from files.rcsb.org/download
+. supports all openbabel input file types; recommend self-installation of obabel for gen3D required.
+. white encaps for H atoms in ball-and-stick mode
+. deprecate use of webkit for general www display;
+  local simple html preferred for safety and fewer unsupported features
+. bundle stand-alone gramps in gmol.app/Contenst/MacOS
+
+Fixes and additions to gramps (also available in gmol):
+. bundle stand-alone gramps in gmol.app/Contenst/MacOS
+. snap now produces jpg, png;
+  mpeg or mp4 files if ffmpeg installed (ffmpeg.org or macports ffmepg)
+. improved support for creation of POVRay input files (rayt/hold)
+. improved screen-door transparency effect
+. incorporated ftgl Freetype text to allow unlimited fonts and new 2D and 3D extruded text
+. fixed backward normals in ftgl source code to improve extruded 3D fonts
+. advance/snap produces multiple jpg, png files, but a single mpeg or mp4
+. improved gramps help documentation
+
+Developer notes:
+. uses latest Qt5.15 and incorporates Qt5.212.0 webkit and webkitwidgets
+  https://github.com/qtwebkit/qtwebkit.git
+. linked dbchem with static libopenbabel.a to reduce complexity of app bundle frameworks and plugins
+. ftgl installed using brew --interactive to edit source  src/FTGlyph/FTExtrudeGlyph.cpp
+  FTPoint normal = FTPoint(0.f, 0.f, -1.f) ^ (frontPt - nextPt);
+  if(normal != FTPoint(0.0f, 0.0f, 0.0f))
+  {
+    glNormal3dv(static_cast<const FTGL_DOUBLE*>(normal.Normalise()));
+  }
