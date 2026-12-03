@@ -44,3 +44,6 @@ otool -L "${FRAMEWORKS}/QtWebKit.framework/Versions/5/QtWebKit" "${FRAMEWORKS}/Q
       ls -tad "$QT_LIB/$fw"
     fi
   done
+
+
+hdiutil create -volname "gmol" -srcfolder gmol.app -ov -format UDZO gmol.dmg
