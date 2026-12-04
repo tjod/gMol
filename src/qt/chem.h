@@ -85,6 +85,9 @@ C *************************************************************
 #define PICKNAME "DISTANCE"
 
 //   Q_DECLARE_METATYPE(QTreeWidgetItem*);
+#include <QTreeWidget>
+#include <QTreeWidgetItem>
+#include <QProgressDialog>
 class ChemWidget : public QTreeWidget
 {
     Q_OBJECT
