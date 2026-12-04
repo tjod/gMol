@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.5)
 
-#set(CMAKE_Fortran_COMPILER "/opt/local/bin/gfortran")
+set(CMAKE_Fortran_COMPILER "/opt/local/bin/gfortran")
 
 project(gramps LANGUAGES Fortran C CXX)
 find_package(OpenGL REQUIRED)
