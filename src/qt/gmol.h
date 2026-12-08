@@ -11,9 +11,6 @@ C *************************************************************
 #define GMOL_H
 
 #include <QObject>
-#ifdef QT5
-#include <QtWebKitWidgets>
-#endif
 //#include "chem.h"
 #include "db.h"
 

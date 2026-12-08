@@ -34,9 +34,13 @@ Db::~Db(){
 
 QSqlDatabase Db::open() {
     QTemporaryFile *tmpFile = new QTemporaryFile();
-    tmpFile->open(); // create the file
-    tmpFile->setAutoRemove(false);
-    tmpFile->close();
+    if (tmpFile->open()) {
+     // created the file
+      tmpFile->setAutoRemove(false);
+      tmpFile->close();
+    } else {
+        //return null;
+    }
 #ifdef __APPLE__
     // QFile::copy misses the icon (resource fork?)
     QProcess copyfile;
@@ -149,7 +153,7 @@ int Db::maxItemId() {
     return itemid;
 }
 
-int Db::numRows(QSqlQuery query) {
+int Db::numRows(QSqlQuery &query) {
 //      workaround for sqlite (numRows not implemented in driver) to get number of rows in a query result.
 //      should be called before first result is retrieved, since this method reset result set to before
 //      the first result
@@ -242,7 +246,7 @@ QSqlQuery Db::iterChainCounts(int imol, char chain) {
     }
     return query;
 }
-QHash<QString, int> Db::nextChainCounts(QSqlQuery qchain) {
+QHash<QString, int> Db::nextChainCounts(QSqlQuery &qchain) {
     QHash<QString, int> chainCounts;
     //int nfilters = filters.count();
     char lastChain = NOCHAIN;
@@ -395,7 +399,7 @@ int Db::symbolToNumber(QString symbol) {
     return symbols.indexOf(s)/2 + 1;
 }
 
-void Db::addAtom(QSqlQuery q, int molid, int aidx, int resnum, QString resnam, char altLoc, char icode, int atnum, float x, float y, float z, QString name, char chain, int hetatm) {
+void Db::addAtom(QSqlQuery &q, int molid, int aidx, int resnum, QString resnam, char altLoc, char icode, int atnum, float x, float y, float z, QString name, char chain, int hetatm) {
     //insertAtom.prepare("Insert Into atom (molid, atid, resnum, resnam, atnum, x, y, z, name, chain, hetatm)) Values (?,?,?,?,?,?,?,?,?,?,?)");
     q.addBindValue((int)molid);
     q.addBindValue((int)aidx);
@@ -413,7 +417,7 @@ void Db::addAtom(QSqlQuery q, int molid, int aidx, int resnum, QString resnam, c
     if (!q.exec()) tellError(q);
 }
 
-int Db::processAtom(QString s, QSqlQuery q, int molid) {
+int Db::processAtom(QString s, QSqlQuery &q, int molid) {
     int aidx = 0;
     QString name;
     QString resnam;
@@ -449,7 +453,7 @@ int Db::processAtom(QString s, QSqlQuery q, int molid) {
     addAtom(q, molid, aidx, resnum, resnam, altLoc, icode, atnum, x, y, z, name, chain, hetatm);
     return aidx;
 }
-int Db::processHetatm(QString s, QSqlQuery q, int molid) {
+int Db::processHetatm(QString s, QSqlQuery &q, int molid) {
     return processAtom(s,q,molid);
 }
 
@@ -457,7 +461,7 @@ int Db::processHetatm(QString s, QSqlQuery q, int molid) {
   void processTer(QString s) {
   }
 */
-void Db::addBond(QSqlQuery q, int molid, int aid, int bid, int bo) {
+void Db::addBond(QSqlQuery &q, int molid, int aid, int bid, int bo) {
     // insertBond.prepare("Insert Into bond (molid, aid, bid, bo) Values (?,?,?,?)");
     q.addBindValue((int)molid);
     q.addBindValue((int)aid);
@@ -465,7 +469,7 @@ void Db::addBond(QSqlQuery q, int molid, int aid, int bid, int bo) {
     q.addBindValue((int)bo);
     if (!q.exec()) tellError(q);
 }
-void Db::processSsbond(QString s, QSqlQuery q, int molid) {
+void Db::processSsbond(QString s, QSqlQuery &q, int molid) {
     int snum = 0;
     int aidx = 0;
     int bidx = 0;
@@ -477,7 +481,7 @@ void Db::processSsbond(QString s, QSqlQuery q, int molid) {
     addBond(q, molid, aidx, bidx, 1);
     qDebug() << "SSBOND " << aresnam << achain << aidx << bresnam << bchain << bidx;
 }
-void Db::processConect(QString s, QSqlQuery q, int molid) {
+void Db::processConect(QString s, QSqlQuery &q, int molid) {
     int aidx = 0;
     int bidx = 0;
     int cidx = 0;
@@ -1501,7 +1505,8 @@ bool treeQuery::newRow(int parentid, int imol, int iatom, QString grampsname, QS
         query.addBindValue((QString)grampsname);
         query.addBindValue((QString)rowname);
         if (resnum == NORESNUM) {
-            query.addBindValue(QVariant::Int);
+            //query.addBindValue(QVariant::Int);
+            query.addBindValue(QVariant(QMetaType(QMetaType::Int)));
         } else {
             query.addBindValue((int)resnum);
         }

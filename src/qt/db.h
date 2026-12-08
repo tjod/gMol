@@ -85,7 +85,7 @@ public:
     static bool openExisting(QString filename);
     static bool attachResidue();
     static bool save(QString file);
-    static int numRows(QSqlQuery);
+    static int numRows(QSqlQuery &);
     static bool tellError(QSqlQuery &, QString);
     static bool tellError(QSqlQuery &);
     static bool deleteFromTables(int imol);
@@ -100,7 +100,7 @@ public:
     static int chainNumRes(int imol, char chain);
     static QSqlQuery iterChainCounts(int imol, char chain);
     static QSqlQuery iterChainCounts(int imol);
-    static QHash<QString, int> nextChainCounts(QSqlQuery);
+    static QHash<QString, int> nextChainCounts(QSqlQuery &);
 
     static bool gramspSave(QString);
     static void grampsSaveEmpty();
@@ -111,25 +111,35 @@ private:
 
 #ifdef PDBREADER
     static int symbolToNumber(QString symbol);
-    static void addAtom(QSqlQuery q, int molid, int aidx, int resnum, QString resnam, char altLoc, char icode, int atnum,
+    static void addAtom(QSqlQuery &q, int molid, int aidx, int resnum, QString resnam, char altLoc, char icode, int atnum,
                         float x, float y, float z, QString name, char chain, int hetatm);
     static bool addProperty(int molid, QString name, QString value, int irecord);
     static void newMolecule(int molid);
     static void updateMolecule(int molid, QString file, int natom, QString title);
     static void updateMoleculeFile(int molid, QString file);
     static void addBonds(int mol1, int molid);
-    static void addBond(QSqlQuery q, int molid, int aid, int bid, int bo);
-    static int processAtom(QString s, QSqlQuery q, int molid);
-    static int processHetatm(QString s, QSqlQuery q, int molid);
+    static void addBond(QSqlQuery &q, int molid, int aid, int bid, int bo);
+    static int processAtom(QString s, QSqlQuery &q, int molid);
+    static int processHetatm(QString s, QSqlQuery &q, int molid);
     static void processTer(QString s);
-    static void processSsbond(QString s, QSqlQuery q, int atid);
-    static void processConect(QString s, QSqlQuery q, int molid);
+    static void processSsbond(QString s, QSqlQuery &q, int atid);
+    static void processConect(QString s, QSqlQuery &q, int molid);
     static int readPDB(std::istream& is, QString filename, int fsize);
 #endif
 };
 
 class propertyQuery : public QSqlQuery {
 public:
+    using QSqlQuery::QSqlQuery; // Inherit QSqlQuery constructors
+
+    // Disable copying
+    propertyQuery(const propertyQuery &) = delete;
+    propertyQuery &operator=(const propertyQuery &) = delete;
+
+    // Enable moving
+    propertyQuery(propertyQuery &&) noexcept = default;
+    propertyQuery &operator=(propertyQuery &&) noexcept = default;
+
     propertyQuery();
     ~propertyQuery();
 
@@ -148,6 +158,16 @@ public:
 
 class molQuery : public QSqlQuery {
 public:
+    using QSqlQuery::QSqlQuery; // Inherit QSqlQuery constructors
+
+    // Disable copying
+    molQuery(const molQuery &) = delete;
+    molQuery &operator=(const molQuery &) = delete;
+
+    // Enable moving
+    molQuery(molQuery &&) noexcept = default;
+    molQuery &operator=(molQuery &&) noexcept = default;
+
     molQuery();
     ~molQuery();
 
@@ -172,6 +192,10 @@ class atomQuery : public QSqlQuery {
 public:
     atomQuery();
     ~atomQuery();
+
+    // Prevent accidental copying of atomQuery (which copies QSqlQuery)
+    atomQuery(const atomQuery&) = delete;
+    atomQuery& operator=(const atomQuery&) = delete;
 
     bool valid;
     int atid;
@@ -247,6 +271,16 @@ public:
 
 class bondQuery : public QSqlQuery {
 public:
+    using QSqlQuery::QSqlQuery;
+
+    // Disable copying
+    bondQuery(const bondQuery &) = delete;
+    bondQuery &operator=(const bondQuery &) = delete;
+
+    // Enable moving
+    bondQuery(bondQuery &&) noexcept = default;
+    bondQuery &operator=(bondQuery &&) noexcept = default;
+
     bondQuery();
     ~bondQuery();
 
@@ -279,28 +313,15 @@ private:
       static QString bondSql(int imol, int resnum, char chain, int filter, int hydrogens);
 };
 
-class chainQuery : public QSqlQuery {
-public:
-    chainQuery();
-    ~chainQuery();
-
-      bool valid;
-      float x;
-      float y;
-      float z;
-      int resnum;
-      QString name;
-      char sstype;
-
-      bool iter(int, char, int);
-      bool next();
-      static int numRes(int, char);
-      //static std::string getChainSS(int molid, char chain, int resnum);  
-      int count();
-};
-
 class treeQuery : public QSqlQuery {
 public:
+    using QSqlQuery::QSqlQuery;
+
+    treeQuery(const treeQuery &) = delete;
+    treeQuery &operator=(const treeQuery &) = delete;
+
+    treeQuery(treeQuery &&) noexcept = default;
+    treeQuery &operator=(treeQuery &&) noexcept = default;
 
     treeQuery();
     ~treeQuery();
@@ -315,8 +336,8 @@ public:
 
     static bool createTable();
     bool newRow(int parentid, int imol, int iatom, QString grampsname, QString rowname,
-               int resnum, char chain, int ignore, int style, int colorBy, int filter,
-               int hue, int saturation, int value, int alpha, int hydrogens, int mainSide, bool checked);
+                int resnum, char chain, int ignore, int style, int colorBy, int filter,
+                int hue, int saturation, int value, int alpha, int hydrogens, int mainSide, bool checked);
     static bool isRow(int imol, char chain, QString rowname);
     static bool isRow(int imol, char chain, int iatom);
     bool updateColor(int itemid, QColor color);
@@ -326,7 +347,7 @@ public:
     bool updateStyle(int itemid, int style);
     bool updateHydrogens(int itemid, int hydrogens);
     bool updateMainSide(int itemid, int mainSide, int filter);
- 
+
     int itemId;
     int parentId;
     int imol;
@@ -344,7 +365,37 @@ public:
     int mainSide;
     int checked;
     bool valid;
-    
+
+};
+
+class chainQuery : public QSqlQuery {
+public:
+    using QSqlQuery::QSqlQuery;
+
+    // Disable copying
+    chainQuery(const chainQuery &) = delete;
+    chainQuery &operator=(const chainQuery &) = delete;
+
+    // Enable moving
+    chainQuery(chainQuery &&) noexcept = default;
+    chainQuery &operator=(chainQuery &&) noexcept = default;
+
+    chainQuery();
+    ~chainQuery();
+
+      bool valid;
+      float x;
+      float y;
+      float z;
+      int resnum;
+      QString name;
+      char sstype;
+
+      bool iter(int, char, int);
+      bool next();
+      static int numRes(int, char);
+      //static std::string getChainSS(int molid, char chain, int resnum);  
+      int count();
 };
 
 class paramQuery : public QSqlQuery {

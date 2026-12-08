@@ -11,12 +11,13 @@ C *************************************************************
 #define GLWIDGET_H
 
 #include <QObject>
-#include <QGLWidget>
+#include <QOpenGLWidget>
+#include <QOpenGLFunctions>
 #ifndef OBCHEM
-#include <GL/gl.h>
+#include <OpenGL/gl.h>
 #endif
 
-class GLWidget : public QGLWidget
+class GLWidget : public QOpenGLWidget
 {
     Q_OBJECT
 

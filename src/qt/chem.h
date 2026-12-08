@@ -11,11 +11,6 @@ C *************************************************************
 #define CHEM_H
 
 #include <QDockWidget>
-#ifdef QT5
-#include <QtWidgets>
-#else
-#include <QtGui>
-#endif
 #include <QSqlQuery>
 #include "db.h"
 #include "gramps.h"
@@ -176,9 +171,9 @@ private:
     int spheres(int imol, int iatom, const QString molnam, int resnum, char chain, int colorBy, int hetero,
       int filter, int hydrogens, float radius, float Hradius);
     void normal(float[3], float[3], float[3], float[3]);
-    int drawBond(bondQuery bond, bool pairs, int colorBy, float *spec);
-    int drawAtom(atomQuery atom, int colorBy, float radius, float Hradius);
-    int drawAtom(atomQuery atom, int colorBy, float radius, float Hradius, int hetero);
+    int drawBond(bondQuery &bond, bool pairs, int colorBy, float *spec);
+    int drawAtom(atomQuery &atom, int colorBy, float radius, float Hradius);
+    int drawAtom(atomQuery &atom, int colorBy, float radius, float Hradius, int hetero);
     int sendChain(int nca, float *coord, float cradius, float radius, int spline);
     int drawRibbon(int imol, QString molnam, char cname, int mode, float sradius, float cradius);
     int makeRibbon(int nguide, float *guide_minus, float *guide_plus, float *guide_zero, std::string sstype, int hires, float radius, float width, bool endcaps, bool showUnknown);
@@ -225,7 +220,7 @@ private:
     void adjustParents(QTreeWidgetItem *);
     QTreeWidgetItem *adjustParent(QTreeWidgetItem *);
     void updateColorIcon(QTreeWidgetItem *, QColor, int);
-    void insertOrGroup(QString molnam, treeQuery treeParent);
+    void insertOrGroup(QString molnam, treeQuery &treeParent);
     QTreeWidgetItem *getGrampsItem(QString name);
 
     void restoreOrientation();

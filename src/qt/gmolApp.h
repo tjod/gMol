@@ -11,9 +11,7 @@ C *************************************************************
 #define GMOLAPP_H
 #include <QApplication>
 #include <QFileOpenEvent>
-#ifdef QT5
-#include <QtWidgets>
-#endif
+
 #include <QObject>
 #include <QWidget>
 

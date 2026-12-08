@@ -7,9 +7,7 @@ C It is unlawful to modify or remove this copyright notice.
 C See the accompanying LICENSE file for further information. 
 C *************************************************************
 */
-#ifdef QT5
-#include <QtWidgets>
-#endif
+
 
 #include "gdial.h"
 

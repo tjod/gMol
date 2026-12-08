@@ -10,12 +10,8 @@ C *************************************************************
 #define GL_SILENCE_DEPRECATION
 #include "mainwindow.h"
 #include <QtOpenGL>
+#include <QStatusBar>
 #include "gramps.h"
-#ifdef QT5
-#include <QtWebKitWidgets>
-#else
-#include <QtWebKit/QtWebKit>
-#endif
 #include <QDebug>
 #include <QStringList>
 #include <OpenGL/glu.h>
@@ -142,15 +138,17 @@ void qwrite_(char * line, int llen) {
 }
 
 void updategl_() {
-  mainWindow->glWidget->updateGL();
+  mainWindow->glWidget->update();
 }
 
+/*
 void qtext(double x, double y, double z, char *string, int slen) {
 
  QString astring = QString::fromLocal8Bit(string,slen);
 // qDebug() << x << y << z << astring;
  mainWindow->glWidget->renderText(x,y,z,astring);
 }
+*/
 
 void settimer_(int state) {
   if (state == 0) {

@@ -8,19 +8,16 @@
 
 #include "chem.h"
 #include "atom_properties.h"
-#include "atom_values.h" // only once per app
+#include "atom_values.h"
 // #include "mainwindow.h"
 #include <QObject>
 #include <QDebug>
 #include <QMenu>
-#ifdef QT5
-#include <QtWidgets>
-#endif
+#include <QColorDialog>
+#include <QActionGroup>
 #include "cpk.xpm"
 #include "charge.xpm"
 
-#include <string>
-#include <ios>
 #include <ctime>
 
 //#define PIXTMP
@@ -1127,7 +1124,7 @@ void ChemWidget::styleMol(int drawstyle) {
     blockSignals(false);
 }
 
-void ChemWidget::insertOrGroup(QString molnam, treeQuery parentRow) {
+void ChemWidget::insertOrGroup(QString molnam, treeQuery &parentRow) {
     //
     QString cmd;
     if (Gramps::idFromName(parentRow.grampsName) == 0) {
@@ -1479,8 +1476,8 @@ void ChemWidget::restore() {
     // redraw entries in the database table tree, creating TreeWidget items and gramps objects.
 
  // create new query items for this newly opened db
-	atom_query = atomQuery();
-	pickedAtom = atomQuery();
+    atom_query.clear(); // = atomQuery();
+    pickedAtom.clear(); // = atomQuery();
 	mol_query = molQuery();
 	property_query = propertyQuery();
     currentRow = treeQuery();
@@ -1730,7 +1727,7 @@ QString ChemWidget::encodeMolName(int imol, char chain, int resnum, QString suff
   return grampsSafe(mname);
 }
 
-int ChemWidget::drawBond(bondQuery bond, bool pairs, int colorBy, float *spec) {
+int ChemWidget::drawBond(bondQuery &bond, bool pairs, int colorBy, float *spec) {
   int err = 0;
 
 //     draw the selected bonds, colored perhaps.  bool pairs lets me know whether
@@ -2053,7 +2050,7 @@ void ChemWidget::setChargeColor(float charge) {
   getMemMore("", color, 6, 0);
 }
 
-int ChemWidget::drawAtom(atomQuery atom, int colorBy, float radius, float Hradius, int hetero) {
+int ChemWidget::drawAtom(atomQuery &atom, int colorBy, float radius, float Hradius, int hetero) {
 //     draw atoms, but selectively depending on their hetero status.
 //     used for STICKSANDCOLOREDHET style.
 
@@ -2072,7 +2069,7 @@ int ChemWidget::drawAtom(atomQuery atom, int colorBy, float radius, float Hradiu
   return 0;
 }
 
-int ChemWidget::drawAtom(atomQuery atom, int colorBy, float radius, float Hradius) {
+int ChemWidget::drawAtom(atomQuery &atom, int colorBy, float radius, float Hradius) {
 
 //   color sphere by atom/cpk or charge color
 //   use radius supplied, or vdw radii if 0.0
