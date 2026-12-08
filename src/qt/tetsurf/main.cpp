@@ -87,7 +87,7 @@ float fvdW(float radius, float fX, float fY, float fZ);
 float fLJ(float radius, float fX, float fY, float fZ);
 float fGauss(float radius, float fX, float fY, float fZ);
 float (*fSampleValue)(float radius, float fX, float fY, float fZ) = fvdW;
-void makeSample(atomQuery atom, int nx, int ny, int nz);
+void makeSample(atomQuery &atom, int nx, int ny, int nz);
 
 void makeGradients(int itemid, int molid, int resnum, char chain, int filter, int hydrogens);
 void vGetNormal(Point &rfNormal, Point &rfEdge);
@@ -247,12 +247,12 @@ void makeGradients(int itemid, int molid, int resnum, char chain, int filter, in
     }
     insert.bindValue(0,itemid);
     Point normal;
-    Point vtx;
+    Point vtx = {0.0f, 0.0f, 0.0f};
     double ax,ay,az,dx,dy,dz;
     double dxyz = 0.05;
     double fposx = 0.0, fposy = 0.0, fposz = 0.0, fminx = 0.0, fminy = 0.0, fminz = 0.0;    
     int vid=0, pvid=0;
-    int atid;
+    int atid=0;
     int atnum;
     q.exec();
     //q.next();
@@ -404,9 +404,9 @@ int main(int argc, char **argv)
     // fill the grid with data
     fSample = Create3D<gridValue>(Nx, Ny, Nz);
     int natom = 0;
-    atom = new atomQuery();
-    for (atom->iter(imol, resnum, chain, filter, hydrogens); atom->next() ; ) {  
-       makeSample(*atom, Nx, Ny, Nz);       
+    atomQuery atom;
+    for (atom.iter(imol, resnum, chain, filter, hydrogens); atom.next() ; ) {
+       makeSample(atom, Nx, Ny, Nz);
        ++natom;
     }
     //qDebug() << natom << "atoms.";
@@ -506,7 +506,7 @@ float fvdW(float radius, float fDx, float fDy, float fDz)
     return fResult;
 }
 // fill the fSample array with data to be contoured
-void makeSample(atomQuery atom, int nx, int ny, int nz) {
+void makeSample(atomQuery &atom, int nx, int ny, int nz) {
     
     float x,y,z;
     float fval;
