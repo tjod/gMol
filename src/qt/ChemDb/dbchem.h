@@ -44,7 +44,7 @@ namespace ChemDb {
   bool createAtomIndexes();
   bool createBondIndexes();
   bool dropIndexes();
-  bool reportError(QSqlQuery);
+  bool reportError(const QSqlQuery &);
   //bool addFlags(int);
   void  getVersion();
   void  setPragmas();
