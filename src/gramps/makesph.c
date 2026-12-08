@@ -152,11 +152,11 @@ object ico = {
 int Flatflag = 0;   /* Don't generate per-vertex normals */
 
 /* Forward declarations */
-point *normalize(/* point *p */);
-point *midpoint(/* point *a, point *b */);
-void flip_object(/* object *obj */);
-void print_object(/* object *obj, int level, float *buf */);
-void print_triangle(/* triangle *t, float *buf */);
+point *normalize(point *p);
+point *midpoint(point *a, point *b);
+void flip_object(object *obj);
+void print_object(object *obj, int level, float *buf);
+void print_triangle(triangle *t, float *buf);
 
 //extern char *malloc(/* unsigned */);
 
@@ -298,8 +298,8 @@ int g0sphmak_(int *ntv, float *buf, int *bufsiz) {
 }
 
 /* Normalize a point p */
-point *normalize(p)
-point *p;
+point *normalize(point *p)
+//point *p;
 {
     static point r;
     double mag;
@@ -317,8 +317,8 @@ point *p;
 }
 
 /* Return the midpoint on the line between two points */
-point *midpoint(a, b)
-point *a, *b;
+point *midpoint(point *a, point *b)
+//point *a, *b;
 {
     static point r;
 
@@ -330,8 +330,8 @@ point *a, *b;
 }
 
 /* Reverse order of points in each triangle */
-void flip_object(obj)
-object *obj;
+void flip_object(object *obj)
+//object *obj;
 {
     int i;
     for (i = 0; i < obj->npoly; i++) {
@@ -343,10 +343,10 @@ object *obj;
 }
 
 /* Write out all triangles in an object */
-void print_object(obj, level, buf)
-object *obj;
-int level;
-float *buf;
+void print_object(object *obj, int level, float *buf)
+// object *obj;
+// int level;
+// float *buf;
 {
     int i;
     int j=0;
@@ -360,9 +360,9 @@ float *buf;
 }
 
 /* Output a triangle */
-void print_triangle(t, buf)
-triangle *t;
-float *buf;
+void print_triangle(triangle *t, float *buf)
+// triangle *t;
+// float *buf;
 {
     int i;
     int j;

@@ -21,6 +21,11 @@ C *************************************************************
 #include <netdb.h>
 #include <sys/stat.h>
 
+#include <netdb.h>
+struct hostent *hp;
+
+#include "gramps.h"
+
 int sock = 0;   /* the socket to accept the connections on */
 int fdsock = 0; /* the file descriptor for socket i/o */
 
@@ -48,8 +53,8 @@ int sockclientinit(char *hname, char *service)
 {
 	char host_name[100];
 	struct  sockaddr_in name;
-	struct hostent *hp, *gethostbyname();
-	struct servent *sp, *getservbyname();
+    struct hostent *hp; //, *gethostbyname();
+    struct servent *sp; //, *getservbyname();
 
 	/*printf("%s %s\n", host_name, service); */
 	if(strlen(hname) > 0)
@@ -128,7 +133,7 @@ int sockserverend_() { return sockserverend(2); }
 int sockserverinit(char *service)
 {
 	struct sockaddr_in name;
-	struct servent *sp, *getservbyname();
+    struct servent *sp; //, *getservbyname();
 	int readret;
 	char message[256];
 
@@ -275,12 +280,12 @@ return(i);
 
 int sockcheck_(int *msec) { return (sockcheck(*msec)); }
 
-int sockget(message, msglen)
-char *message;
-int msglen;
+int sockget(char *message, int msglen)
+// char *message;
+// int msglen;
 {
 int msgsize;
-int i, pad, nbytes;
+int i, pad=0, nbytes;
 
 msgsize = read(fdsock, &nbytes, sizeof(int));
 if( msgsize <= 0 ) return(msgsize);
@@ -311,7 +316,7 @@ int sockget_(char *message, int msglen) { return(sockget(message, msglen)); }
 
 int sockendprog()
 {
-int writeret;
+int writeret = 0;
 int msgend=ENDPROG;
 
 if(fdsock)writeret = write(fdsock, &msgend, sizeof(msgend));
@@ -332,7 +337,7 @@ int sockend_() { return sockend(); }
 
 int socksend(char *message)
 {
-int writeret;
+int writeret = 0;
 int msglen;
 static int noclient=0;
 

@@ -14,7 +14,7 @@ C *************************************************************
 #include <sys/time.h>
 #include <sys/types.h>
 //#include <sys/ioctl.h>
-
+#include "gramps.h"
 #ifdef USE_SOCK
 int iopeek(int msec)
 {
@@ -47,9 +47,9 @@ int iopeek(int msec)
 
 void cdone_(){return;}
 
-int cinit(file)
+int cinit(int *file)
 
-int *file;
+//int *file;
 {
 
 /* printf(">gramps>", 8); */
@@ -58,10 +58,10 @@ fflush(stdout);
 return(1);
 }
 
-void cwrite_(line, llen)
+void cwrite_(char *line, int llen)
 
-char *line;
-int llen;
+// char *line;
+// int llen;
 {
 if(line[0] == '>') fprintf(stdout, "%.*s",   llen, line);
 else		   fprintf(stdout, "%.*s\n", llen, line);

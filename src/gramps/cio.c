@@ -11,13 +11,14 @@ C *************************************************************
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <unistd.h>
+#include "gramps.h"
 
 static int fd;
 
-int fcopen_(file, fsize, flen)
-char *file;
-int *fsize;
-int flen;
+int fcopen_(char *file, int *fsize, int flen)
+// char *file;
+// int *fsize;
+// int flen;
 {
 file[*fsize]='\0';
 fd = open(file, O_CREAT|O_TRUNC|O_RDWR, 0644);
@@ -26,9 +27,9 @@ return(fd);
 
 int fcclose_() { return close(fd); }
 
-int fcwrite_(buffer, bufsize)
-int *buffer;
-int *bufsize;
+int fcwrite_(int *buffer, int *bufsize)
+// int *buffer;
+// int *bufsize;
 {
 int nbytes, i;
 nbytes = *bufsize * sizeof(int);
@@ -36,9 +37,9 @@ i = write(fd, buffer, nbytes);
 return(i);
 }
 
-int fcread_(buffer, bufsize)
-int *buffer;
-int *bufsize;
+int fcread_(int *buffer, int *bufsize)
+// int *buffer;
+// int *bufsize;
 {
 int nbytes, i;
 nbytes = *bufsize * sizeof(int);

@@ -40,3 +40,9 @@ void rayshow_(char *name, char *options,int namelen, int optlen);
 
 
 void psplot_(char *name, int *color, int namelen);
+
+int fcopen_(char *file, int *fsize, int flen);
+int fcwrite_(int *buffer, int *bufsize);
+int fcread_(int *buffer, int *bufsize);
+int cinit(int *file);
+void cwrite_(char *line, int llen);

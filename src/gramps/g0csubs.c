@@ -262,11 +262,11 @@ static GLubyte mask[128]; /* 4 8-bit-bytes is 32 bits and 32*4 = 128 */
 }
 #endif
 
-void rayshow_(name, options, namelen, optlen)
-char *name;
-char *options;
-int namelen;
-int optlen;
+void rayshow_(char *name, char *options, int namelen, int optlen)
+// char *name;
+// char *options;
+// int namelen;
+// int optlen;
 {
 char cmd[256];
 char file[256];
@@ -281,10 +281,10 @@ printf("%s", cmd);
 system(cmd);
 }
 
-void psplot_(name, color, namelen)
-char *name;
-int *color;
-int namelen;
+void psplot_(char *name, int *color, int namelen)
+// char *name;
+// int *color;
+// int namelen;
 {
 char cmd[256];
 char file[256];
@@ -1086,7 +1086,7 @@ int processHits(GLint hits, int mx, int my, float (*xyzw)[4], GLuint *names) {
  
  	//fprintf(stderr,"\n");
 
-  zcoord = minZ;
+  //zcoord = minZ;
   g0pick_(&zhit, &mx, &my, xyzw);
   return zhit;
 }

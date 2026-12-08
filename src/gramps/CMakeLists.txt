@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.5)
-
-set(CMAKE_Fortran_COMPILER "/opt/local/bin/gfortran")
+#set(CMAKE_OSX_DEPLOYMENT_TARGET "14.4" CACHE STRING "Minimum macOS deployment version")
+set(CMAKE_Fortran_COMPILER "/opt/homebrew/bin/gfortran")
 
 project(gramps LANGUAGES Fortran C CXX)
 find_package(OpenGL REQUIRED)
@@ -21,7 +21,7 @@ set(SOURCE_FILES
         ffmpeg_wrapper.h
         #openjpeg_wrapper.h
     #main
-        gramps.c
+	gramps.c
     #others .F and some .c
 	aaxis.F
 	advance.F
@@ -35,17 +35,17 @@ set(SOURCE_FILES
 	closeobj.F
 	dumpbuff.F
 	ccolor.F
-        cio.c
+	cio.c
 	syscall.F
 	contupd.F
 	coormul.F
 	dash.F
 	deassign.F
-        display.F
+	display.F
 	do.F
 	dofile.F
 	draw.F
-        ffmpeg_wrapper.cpp
+	ffmpeg_wrapper.cpp
 	fix.F
 	fnupdate.F
 	forget.F
@@ -62,7 +62,7 @@ set(SOURCE_FILES
 	initvar.F
 	insert.F
 	inten.F
-        io.c
+	io.c
 	json.F
 	grout.F
 	sockio.c
@@ -78,9 +78,9 @@ set(SOURCE_FILES
 	move.F
 	namid.F
 	norm.F
-        openfile.F
+	openfile.F
 	openobj.F
-        #openjpeg_wrapper.c
+	#openjpeg_wrapper.c
 	ortotal.F
 	perspect.F
 	pick.F
@@ -103,7 +103,7 @@ set(SOURCE_FILES
 	show.F
 	showgl.c
 	showtree.F
-        stb_wrapper.cpp
+	stb_wrapper.cpp
 	synonym.F
 	telluser.F
 	text.F
@@ -125,8 +125,8 @@ set(CMAKE_BUILD_TYPE Debug)
 
 #target_link_libraries(gramps PRIVATE "-L/opt/local/lib/libgcc/ -lgfortran.5")
 
-target_include_directories(gramps PRIVATE "/usr/local/opt/ftgl/include" "/usr/local/opt/freetype/include/freetype2")
-target_link_libraries(gramps PRIVATE "-framework OpenGL -framework GLUT -lreadline -L/usr/local/opt/ftgl/lib -lftgl")
+target_include_directories(gramps PRIVATE "/opt/homebrew/include" "/opt/homebrew/include/freetype2")
+target_link_libraries(gramps PRIVATE "-framework OpenGL -framework GLUT -lreadline -L/opt/homebrew/lib -lftgl")
 
 # pick you poison for output jpeg using openjpeg or stb_write
 #target_compile_definitions(gramps PRIVATE openjpeg)

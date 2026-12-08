@@ -1,15 +1,19 @@
-FC = /opt/local/bin/gfortran
-FFLAGS = -D__APPLE__ -DGL_SILENCE_DEPRECATION
-#FFLAGS = -O -IMesa/include/GL
+MACOS_MIN_VER = -mmacosx-version-min=14.4
+
+CFLAGS   += $(MACOS_MIN_VER)
+CXXFLAGS += $(MACOS_MIN_VER)
+LDFLAGS  += $(MACOS_MIN_VER)
+FFLAGS   += $(MACOS_MIN_VER)
+
+FC = /opt/homebrew/bin/gfortran
+FFLAGS += -D__APPLE__ -DGL_SILENCE_DEPRECATION
 
 #CC = /usr/bin/gcc-3.4
 CC = cc
-#CFLAGS =  -IMesa/include -I/usr/X11R6/include
-#CFLAGS =  -I/home/tjo/Mesa-4.0.4/include
-CFLAGS =   -D__APPLE__ -DGL_SILENCE_DEPRECATION
+CFLAGS +=  -D__APPLE__ -DGL_SILENCE_DEPRECATION
 CFLAGS +=  -DSTB_WRITE
-CFLAGS +=  -I/usr/local/opt/ftgl/include -I/usr/local/opt/freetype/include/freetype2
-CXXFLAGS = -DGL_SILENCE_DEPRECATION
+CFLAGS +=  -I/opt/homebrew/include -I/opt/homebrew/include/freetype2
+CXXFLAGS += -DGL_SILENCE_DEPRECATION
 
 #XLIBS =   -lXi -lXext -lXm -lXt -lX11 -lPW
 #XLIBS_s = -lXi -lXext -lXm_s -lXt_s -lX11_s -lPW
