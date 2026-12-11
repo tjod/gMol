@@ -1061,16 +1061,16 @@ int processHits(GLint hits, int mx, int my, float (*xyzw)[4], GLuint *names) {
  	3. Max Z
  	4. Name of the hit (glLoadName)
  	*/
- 
- 	//fprintf(stderr, "%d hits\n", hits);
+    fprintf(stderr, "mx=%d, my=%d\n", mx, my);
+    fprintf(stderr, "%d hits\n", hits);
  
  	for (i = 0,j = 0; i < hits; ++i) {
 		nn =   (GLuint)names[j++];
  		zmin = (GLuint)names[j++];
 		zmax = (GLuint)names[j++];
- 		//fprintf(stderr,"Number %d with %d\n"
- 		//"Min Z: %u\n" "Max Z: %u\n" "Names on stack:",
- 		//i+1,nn, zmin, zmax);
+        fprintf(stderr,"Number %d with %d\n"
+        "Min Z: %u\n" "Max Z: %u\n" "Names on stack:",
+        i+1,nn, zmin, zmax);
 		for (k=0; k<nn; ++k) {
 			ihit = (int)names[j];
 	/* prefer closest hit, i.e. minimum z value */
@@ -1079,12 +1079,12 @@ int processHits(GLint hits, int mx, int my, float (*xyzw)[4], GLuint *names) {
 			  zhit = ihit;
 			}
 			++j;
-			//fprintf(stderr,"%d ", ihit);
+            fprintf(stderr,"%d ", ihit);
 		}
- 		//fprintf(stderr,"\n");
+        fprintf(stderr,"\n");
 	}
  
- 	//fprintf(stderr,"\n");
+    fprintf(stderr,"\n");
 
   //zcoord = minZ;
   g0pick_(&zhit, &mx, &my, xyzw);
@@ -1136,42 +1136,42 @@ void g0worldcoords_(int *mx, int *my, float *tfmmat, float *xyzw) {
  int  i, j;
  glGetDoublev(GL_PROJECTION_MATRIX, pmat);
 
-// for (i=0; i<16; ++i) {
-//   if (!(i%4)) printf ("\n");
-//   printf("%f ", pmat[i]);
-// }
-// printf("\n");
+for (i=0; i<16; ++i) {
+  if (!(i%4)) printf ("\n");
+  printf("%f ", pmat[i]);
+}
+printf("\n");
 
 // glGetDoublev(GL_MODELVIEW_MATRIX, mmat);
  for (i=0; i<16; ++i) {
   mmat[i] = tfmmat[i];
-//   if (!(i%4)) printf ("\n");
-//   printf("%f ", tfmmat[i]);
+  if (!(i%4)) printf ("\n");
+  printf("%f ", tfmmat[i]);
  }
-// printf("\n");
+printf("\n");
 
  glGetIntegerv(GL_VIEWPORT, viewport);
-// for (i=0; i<4; ++i) {
-//  printf("%d ", viewport[i]);
-// }
-// printf("\n");
+for (i=0; i<4; ++i) {
+ printf("%d ", viewport[i]);
+}
+printf("\n");
 
 // glReadPixels (*mx, *my, 1, 1, GL_DEPTH_COMPONENT, GL_DOUBLE, &winz);
 // is there a bug in glReadPixels with GL_DOUBLE?
  glReadPixels (*mx - PICKWIDTH/2, *my - PICKWIDTH/2, PICKWIDTH, PICKWIDTH, GL_DEPTH_COMPONENT, GL_FLOAT, wz);
  winx = *mx; winy = *my;
-// printf("%f %f", winx, winy);
+printf("%f %f", winx, winy);
 // find closest z in pick box; analogous to processHits
  winz = wz[0];
  for (i=0; i<PICKWIDTH*PICKWIDTH; ++i) {
 //  printf(" %f", wz[i]);
   if (wz[i] < winz) winz = wz[i];
  }
-// printf ("\n %f %f %f\n", winx, winy, winz);
+printf ("\n %f %f %f\n", winx, winy, winz);
  gluUnProject(winx,winy,winz,mmat,pmat,viewport,&x,&y,&z);
  xyzw[0] = x;
  xyzw[1] = y;
  xyzw[2] = z;
  xyzw[3] = 1.0;
-// printf ("%f %f %f\n",  x,y,z);
+printf ("%f %f %f\n",  x,y,z);
 }
