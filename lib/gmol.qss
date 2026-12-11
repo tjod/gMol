@@ -6,7 +6,7 @@ QMainWindow QTabBar::tab {
     border-bottom-right-radius: 5px;
 }
 QMainWindow QTabBar::tab:selected {
-    background-color: #eeffee; /* Highlight color for active tab */
+    background-color: lightsteelblue; /* Highlight color for active tab */
     color: #000000;            /* Text color for active tab */
     font-weight: bold;
 }
@@ -27,16 +27,43 @@ QDockWidget#logDock QLineEdit {
 }
 
 QDockWidget#chemDock QTreeWidget {
-    background-color: lightblue;
+    background-color: lightsteelblue;
     color: black;
     border: none;
 }
+QDockWidget#chemDock QTreeWidget::indicator {
+    width: 13px;
+    height: 13px;
+    border: 1px solid #333333;
+    background-color: lightsteelblue;
+    border-radius: 2px;
+}
+
+QDockWidget#chemDock QTreeWidget::indicator:checked {
+    background-color: steelblue; /* Matches your header color */
+    border: 1px solid steelblue;
+}
+
+QDockWidget#chemDock QTreeWidget::indicator:hover {
+    border: 1px solid #0078d7;
+}
+
+/* Colors the text/content portion of the selected row */
+QDockWidget#chemDock QTreeWidget::item:selected {
+    background-color: grey;
+    color: #ffffff;
+}
+/* Colors the left indentation/arrow area of the selected row */
+QDockWidget#chemDock QTreeWidget::branch:selected {
+    background-color: grey;
+}
+
 QTreeView QHeaderView::section {
-    background-color: #2c3e50;    /* Dark blue background */
+    background-color: steelblue;    /* Dark blue background */
     color: #ffffff;               /* White text color */
     padding: 4px;                 /* Spacing around the text */
     font-weight: bold;            /* Bold header text */
-    border: 1px solid #34495e;    /* Border between sections */
+    border: 1px solid grey;    /* Border between sections */
 }
 QSlider {
     color: red; /* Changes tick mark color on Fusion style */

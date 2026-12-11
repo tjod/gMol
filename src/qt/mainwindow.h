@@ -13,11 +13,10 @@ C *************************************************************
 #include <QMainWindow>
 #include <QObject>
 #include <QWidget>
-//#include <QtGui>
-#include <QPlainTextEdit>
+#include <QtGui>
 #include "glwidget.h"
 #include "controls.h"
-//#include "gramps.h"
+#include "gramps.h"
 #include "web.h"
 #include "chem.h"
 

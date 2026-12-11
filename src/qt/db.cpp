@@ -1505,8 +1505,8 @@ bool treeQuery::newRow(int parentid, int imol, int iatom, QString grampsname, QS
         query.addBindValue((QString)grampsname);
         query.addBindValue((QString)rowname);
         if (resnum == NORESNUM) {
-            //query.addBindValue(QVariant::Int);
-            query.addBindValue(QVariant(QMetaType(QMetaType::Int)));
+            query.addBindValue(QVariant::Int);
+            //query.addBindValue(QVariant(QMetaType(QMetaType::Int)));
         } else {
             query.addBindValue((int)resnum);
         }

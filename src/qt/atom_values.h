@@ -1,6 +1,6 @@
 #ifndef ATOM_VALUES
 #define ATOM_VALUES
-inline const float Atom::color[119][3] = {NotC,
+const float Atom::color[119][3] = {NotC,
                        WHITE,NotC,
                        NotC,NotC,NotC,CARBON,BLUE,RED,CYAN,NotC,
                        NotC,NotC,NotC,NotC,ORANGE,YELLOW,GREEN,NotC,
@@ -11,7 +11,7 @@ inline const float Atom::color[119][3] = {NotC,
                       };
 
 // from http://periodictable.com/
-inline const float Atom::radius[119] = {NotR,
+const float Atom::radius[119] = {NotR,
                      1.20,1.40,
                      1.82,NotR,NotR,1.70,1.55,1.52,1.47,1.54,
                      2.27,1.73,NotR,2.10,1.80,1.80,1.75,1.88,

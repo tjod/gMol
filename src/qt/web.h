@@ -10,57 +10,39 @@ C *************************************************************
 #ifndef WEB_H
 #define WEB_H
 
-#include <QWebEngineView>
-#include <QWebEnginePage>
-#include <QWebEngineDownloadRequest>
-#include <QWebChannel>
-#include <QNetworkAccessManager>
-#include <QNetworkReply>
+#include <QtNetwork>
+#include <QtWebKitWidgets>
+#include <QtWidgets>
+
 #include <QMainWindow>
 #include "gramps.h"
 #include "gmol.h"
 
-class WebWidget;
-
-// Custom QWebEnginePage to replace setLinkDelegationPolicy and acceptNavigationRequest
-class CustomWebPage : public QWebEnginePage
-{
-    Q_OBJECT
-public:
-    explicit CustomWebPage(QObject *parent = nullptr) : QWebEnginePage(parent) {}
-
-protected:
-    bool acceptNavigationRequest(const QUrl &url, NavigationType type, bool isMainFrame) override;
-    QWebEnginePage *createWindow(WebWindowType type) override;
-
-signals:
-    void linkClickedCustom(const QUrl &url);
-    void grampsCommand(const QString &path);
-};
-
-class WebWidget : public QWebEngineView
+class WebWidget : public QWebView
 {
     Q_OBJECT
 
 public:
-    WebWidget(QWidget *parent = nullptr, bool canDelete = false, bool allowAccess = false);
+    WebWidget(QWidget *parent = 0, bool canDelete = false, bool allowAccess = false);
     ~WebWidget();
-    Gramps *gramps;
-    Gmol *gmol;
+    Gramps * gramps;
+    Gmol * gmol;
     bool canDelete;
     bool canReload;
 
 public slots:
-    void loadUrl(const QUrl &url);
-    void setupWebChannel();
-    void showLink(const QString &link);
-    void handleDownload(QWebEngineDownloadRequest *download);
-    void onChemicalFileDownloaded(QNetworkReply *reply);
-    void pageLoaded(bool ok);
+    void loadUrl(const QUrl & url);
+    void insertJavaScript();
+    void interceptLink(QNetworkReply *);
+    void showLink(const QString & link, const QString &, const QString &);
+    void pageFinished(QNetworkReply *);
+    void download(const QNetworkRequest);
+    void pageLoaded(bool);
     void deleteTab();
     void loadStart();
     void openLinkInNewTab();
-    void openLink(const QUrl &url);
+    void openLink(QUrl);
+    //void addMol(const int);
 
 signals:
     void cmdReady(const QString);
@@ -69,15 +51,13 @@ signals:
     void readMol(const QString, const QString);
 
 protected:
-    void contextMenuEvent(QContextMenuEvent *ev) override;
 
 private:
+    //QDockWidget * dock;
     QUrl urlLoading;
-    QWebChannel *channel = nullptr;
-    QNetworkAccessManager *netManager = nullptr;
-    void fetchChemicalFile(const QUrl &url);
-    bool handlePDB(const QByteArray &data, const QString &path);
-    bool handleSDF(const QByteArray &data, const QString &path);
+    void contextMenuEvent ( QContextMenuEvent * ev );
+    bool handlePDB(QNetworkReply *reply, QString header, QString path);
+    bool handleSDF(QNetworkReply *reply, QString header, QString path);
 };
 
-#endif // WEB_H
+#endif

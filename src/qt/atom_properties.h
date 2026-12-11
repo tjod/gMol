@@ -32,4 +32,3 @@ public:
 #define BROWN   {260.,1.0,0.9}
 #define NOCOLOR {0.,0.25,1} // light green
 #define NotC   NOCOLOR
-

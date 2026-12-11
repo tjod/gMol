@@ -6,7 +6,7 @@ QT += sql core widgets
 macx {
   CONFIG -= app_bundle
   QMAKE_MAC_SDK = macosx
-  #QMAKE_MACOSX_DEPLOYMENT_TARGET = 12.7
+  QMAKE_MACOSX_DEPLOYMENT_TARGET = 15.6
   QMAKE_CXXFLAGS += -stdlib=libc++
 }
 INCLUDEPATH  += ../ ../ChemDb

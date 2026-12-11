@@ -8,8 +8,6 @@ C See the accompanying LICENSE file for further information.
 C *************************************************************
 */
 #include <QApplication>
-#include <QQuickWindow>
-#include <QSGRendererInterface>
 #include "mainwindow.h"
 #include "atom_properties.h"
 #include "gmolApp.h"
@@ -20,7 +18,6 @@ QString gmolLib;
 QString grampsLib;
 
 int main(int argc, char *argv[]) {
-    QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
     gmolApp *app = new gmolApp(argc, argv);
     app->setOrganizationName("gNova");
     app->setApplicationName("gMol");
@@ -31,6 +28,7 @@ int main(int argc, char *argv[]) {
 
     gmolLib   = getenv("gmol_lib");
     grampsLib = getenv("gramps_lib");
+
 #ifdef __APPLE__
 // look in app bundle resources, but don't reset gmolLib or grampsLib in setenv
     QDir appdir = QCoreApplication::applicationDirPath();
@@ -78,6 +76,8 @@ int main(int argc, char *argv[]) {
         QString styleSheet = QLatin1String(file.readAll());
         app->setStyleSheet(styleSheet);
         file.close();
+    } else {
+        qWarning() << "Failed to load stylesheet:" << file.fileName() << "-" << file.errorString();
     }
 
     // initial test of code

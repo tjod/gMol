@@ -7,10 +7,10 @@ C It is unlawful to modify or remove this copyright notice.
 C See the accompanying LICENSE file for further information. 
 C *************************************************************
 */
-#include "Versions/A/Headers/qapplication.h"
 #define GL_SILENCE_DEPRECATION
-#include <QOpenGLWidget>
-#include <QOpenGLFunctions>
+#ifdef QT5
+#include <QtWidgets>
+#endif
 #include <QtOpenGL>
 #include <QDebug>
 
@@ -20,7 +20,7 @@ C *************************************************************
 #include "gramps.h"
 
 GLWidget::GLWidget(QWidget *parent)
-    : QOpenGLWidget(parent)
+    : QGLWidget(parent)
 {
     continuousUpdater = new QTimer;
     connect(continuousUpdater, SIGNAL(timeout()), this, SLOT(doAdvance()));
@@ -63,7 +63,7 @@ void GLWidget::resizeGL(int width, int height)
     int tellws = 0;
     int x0 = 0;
     int y0 = 0;
-    //const qreal retinaScale = devicePixelRatio();
+    //const qreal retinaScale = devicePixelRatio();  // QT5
     //const qreal retinaScale = 1.0;
     //int ww = width*retinaScale;
     //int hh = height*retinaScale;
@@ -76,7 +76,7 @@ void GLWidget::resizeGL(int width, int height)
 void GLWidget::mouseDoubleClickEvent(QMouseEvent* event)
 {
     // connected to mainwindow doubleClickProcess
-    emit doubleClick(event->globalPosition().toPoint(), event->position().toPoint(), event->button());
+    emit doubleClick(event->globalPos(), event->pos(), event->button());
 }
 
 void GLWidget::wheelEvent(QWheelEvent *event)
@@ -85,8 +85,14 @@ void GLWidget::wheelEvent(QWheelEvent *event)
     int flag = 0;
     g0hires_(&flag);
 
-    update_display += setDevice(MOUSS, 4+2,  event->angleDelta().y()); //y2
-    update_display += setDevice(MOUSS,   2,  event->angleDelta().x()); //x2
+    QPoint delta = event->angleDelta();
+    if (0 != delta.y()) {
+            //qDebug() << "delta" << delta;
+        update_display += setDevice(MOUSS, 4+2,  delta.y() ); //y2
+    }
+    if (0 != delta.x()) {
+        update_display += setDevice(MOUSS,   2,  delta.x() ); //x2
+    }
     if (update_display) {
         emit device(0,0,0);
     }
@@ -99,8 +105,8 @@ void GLWidget::mousePressEvent(QMouseEvent *event)
     int flag = 0;
     g0hires_(&flag);
     lastPos = event->pos();
-    emit mousePressed(event->globalPosition().toPoint(), event->position().toPoint(), event->button()); // connected to mainwindow pickProcess
-    QOpenGLWidget::mousePressEvent(event);
+    emit mousePressed(event->globalPos(), event->pos(), event->button()); // connected to mainwindow pickProcess
+    QGLWidget::mousePressEvent(event);
 }
 
 void GLWidget::mouseReleaseEvent(QMouseEvent *event)
@@ -109,14 +115,14 @@ void GLWidget::mouseReleaseEvent(QMouseEvent *event)
     g0hires_(&flag);
     emit device(0,0,0);
     event->type();  // just to avoid compiler warning about non-use of event
-    QOpenGLWidget::mouseReleaseEvent(event);  //Dont forget to pass on the event to parent
+    QGLWidget::mouseReleaseEvent(event);  //Dont forget to pass on the event to parent
 }
 
 void GLWidget::mouseMoveEvent(QMouseEvent *event)
 {
     int update_display = 0;
-    double dx = (event->position().toPoint().x() - lastPos.x());
-    double dy = (event->position().toPoint().y() - lastPos.y());
+    double dx = (event->x() - lastPos.x());
+    double dy = (event->y() - lastPos.y());
 
     if (event->buttons() & Qt::LeftButton) {
       if (dx) update_display += setDevice(MOUSS,   1,  dx); // x1
@@ -130,7 +136,7 @@ void GLWidget::mouseMoveEvent(QMouseEvent *event)
     if (update_display) {
       emit device(0,0,0);
     }
-    QOpenGLWidget::mouseMoveEvent(event);
+    QGLWidget::mouseMoveEvent(event);
 }
 
 int GLWidget::setDevice(int type, int devnum, double val) {
@@ -162,7 +168,7 @@ void GLWidget::applyDevice(int type, int devnum, double val) {
   if (type == 0 || setDevice(type, devnum, val)) {
       int flag = 1;
       g0redraw_(&flag);
-      update();
+      updateGL();
   }
 
 }
@@ -176,7 +182,7 @@ void GLWidget::doAdvance(bool advwait) {
    //qDebug() << "advance" << i;
    flag = 1;
    g0redraw_(&flag);
-   update();
+   updateGL();
    advsnap_(); // output snap image if necessary
    if (i == 0) {
      setTimer(false);

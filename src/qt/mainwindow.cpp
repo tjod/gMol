@@ -7,15 +7,11 @@ C It is unlawful to modify or remove this copyright notice.
 C See the accompanying LICENSE file for further information. 
 C *************************************************************
 */
-#include <QLineEdit>
-#include <QMenu>
-#include <QMenuBar>
-#include <QFileDialog>
-#include <QInputDialog>
-#include <QMessageBox>
-#include <QStatusBar>
+#ifdef QT5
+#include <QtWidgets>
+#include <QTabBar>
+#endif
 #include "mainwindow.h"
-#include <QWebEngineHistory>
 #include "gramps.h"
 #include "controls.h"
 #include "web.h"
@@ -129,8 +125,7 @@ QString MainWindow::showDock(QDockWidget *dock) {
 void MainWindow::showdock(bool b) {
     QAction *act = static_cast<QAction *>(QObject::sender());
     //qDebug() << act->text() << act->parentWidget() << act->associatedWidgets();
-    //QDockWidget *dock = static_cast<QDockWidget *>(act->parentWidget());
-    QDockWidget *dock = qobject_cast<QDockWidget *>(act->parent());
+    QDockWidget *dock = static_cast<QDockWidget *>(act->parentWidget());
     QString title = dock->windowTitle();
     if (b) {
         title = showDock(dock);
@@ -303,12 +298,8 @@ void MainWindow::doHelp(QAction *action)
     QString demo = "file:///" + grampsLib + "/demos/index.html";
     if (demoView) {
         //demoView->load(demo);
-        //QWebHistory *history = demoView->history();
-        //history->goToItem(history->itemAt(0));
-        QWebEngineHistory *history = demoView->history();
-        if (history->count() > 0) { // Optional safety guard
-            history->goToItem(history->itemAt(0));
-        }
+        QWebHistory *history = demoView->history();
+        history->goToItem(history->itemAt(0));
     } else {
         demoDock = openUrl(demo, false);
         demoView = (WebWidget *) demoDock->widget();
@@ -563,7 +554,7 @@ QString MainWindow::doCmd(const QString cmd, bool advwait) {
      glWidget->doAdvance();
    }
 */
-   glWidget->update();
+   glWidget->updateGL();
    if(i)glWidget->doAdvance(advwait);
    cmdInput->clear();
    cmdOutput->moveCursor(QTextCursor::End);

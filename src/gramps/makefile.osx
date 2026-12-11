@@ -1,19 +1,15 @@
-MACOS_MIN_VER = -mmacosx-version-min=14.4
-
-CFLAGS   += $(MACOS_MIN_VER)
-CXXFLAGS += $(MACOS_MIN_VER)
-LDFLAGS  += $(MACOS_MIN_VER)
-FFLAGS   += $(MACOS_MIN_VER)
-
-FC = /opt/homebrew/bin/gfortran
-FFLAGS += -D__APPLE__ -DGL_SILENCE_DEPRECATION
+FC = /opt/local/bin/gfortran
+FFLAGS = -D__APPLE__ -DGL_SILENCE_DEPRECATION
+#FFLAGS = -O -IMesa/include/GL
 
 #CC = /usr/bin/gcc-3.4
 CC = cc
-CFLAGS +=  -D__APPLE__ -DGL_SILENCE_DEPRECATION
+#CFLAGS =  -IMesa/include -I/usr/X11R6/include
+#CFLAGS =  -I/home/tjo/Mesa-4.0.4/include
+CFLAGS =   -D__APPLE__ -DGL_SILENCE_DEPRECATION
 CFLAGS +=  -DSTB_WRITE
 CFLAGS +=  -I/opt/homebrew/include -I/opt/homebrew/include/freetype2
-CXXFLAGS += -DGL_SILENCE_DEPRECATION
+CXXFLAGS = -DGL_SILENCE_DEPRECATION
 
 #XLIBS =   -lXi -lXext -lXm -lXt -lX11 -lPW
 #XLIBS_s = -lXi -lXext -lXm_s -lXt_s -lX11_s -lPW
@@ -21,7 +17,7 @@ CXXFLAGS += -DGL_SILENCE_DEPRECATION
 
 #LIBDIR = -L/home/tjo/Mesa-4.0.4/lib -L/usr/X11R6/lib/
 #LIBDIR = -L/usr/X11R6/lib/
-LIBS = $(LIBDIR) -lreadline -L/usr/local/opt/ftgl/lib -lftgl #-static -libgfortran libgcc_static.a
+LIBS = $(LIBDIR) -lreadline -L/opt/homebrew/lib -lftgl #-static -libgfortran libgcc_static.a
 
 #FRAMEWORKS = -framework GLUT -framework OpenGL -framework Cocoa
 FRAMEWORKS = -framework OpenGL -framework GLUT

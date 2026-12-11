@@ -336,22 +336,22 @@ bool ChemDb::addMolecule(OBMol &mol, QString file, QString type, QString smiles,
   }
   query.addBindValue(title);
   if (smiles.isNull() || smiles.size() == 0) {
-      //query.addBindValue(QVariant(QVariant::String));
-      query.addBindValue(QVariant(QMetaType::fromType<QString>()));
+      query.addBindValue(QVariant(QVariant::String));
+      //query.addBindValue(QVariant(QMetaType::fromType<QString>()));
       //query.addBindValue(NULL);
   } else {
     query.addBindValue(smiles);
   }
   if (inchi.isNull() || inchi.size() == 0) {
-      //query.addBindValue(QVariant(QVariant::String));
-      query.addBindValue(QVariant(QMetaType::fromType<QString>()));
+      query.addBindValue(QVariant(QVariant::String));
+      //query.addBindValue(QVariant(QMetaType::fromType<QString>()));
       //query.addBindValue(NULL);
   } else {
     query.addBindValue(inchi);
   }
   if (inchikey.isNull() || inchikey.size() == 0) {
-      //query.addBindValue(QVariant(QVariant::String));
-      query.addBindValue(QVariant(QMetaType::fromType<QString>()));
+      query.addBindValue(QVariant(QVariant::String));
+      //query.addBindValue(QVariant(QMetaType::fromType<QString>()));
       //query.addBindValue(NULL);
   } else {
     query.addBindValue(inchikey);

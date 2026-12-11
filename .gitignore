@@ -29,8 +29,3 @@ CMakeLists.txt.user
 ui_controls.h
 deployment.pri
 .DS_Store
-.qtc_clangd/
-.qtcreator/
-src/gramps/build/
-gramps.cflags
-gramps.cxxflags

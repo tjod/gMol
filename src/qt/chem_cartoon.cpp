@@ -318,7 +318,12 @@ int ChemWidget::sendRibbon(float spline_minus[][3], float spline_plus[][3], int 
     }
     float spec[3] = {float(slength*nspline), 7., float(ldm2)};
     err += getMemMore("", spec, size, 0);
-    float edges[2][slength+1][3]; // zero element is n,ldm1,ldm2 expected but unused by sendCoil
+    //float edges[2][slength+1][3]; // zero element is n,ldm1,ldm2 expected but unused by sendCoil
+    std::vector<float> edges_buf(2 * (slength + 1) * 3);
+    float (*edges[2])[3] = {
+        reinterpret_cast<float (*)[3]>(edges_buf.data()),
+        reinterpret_cast<float (*)[3]>(edges_buf.data() + (slength + 1) * 3)
+    };
     float nml[3];
     float oldnml[3] = {0,0,0};
     for (int i=0; i<slength; ++i) {
