@@ -1,4 +1,6 @@
+v1.9 tag
 Important: gmol.app bundle is compiled using Apple/Intel but works well under Rosetta on Apple/M-series systems
+After pulling from gmol.dmg, gmol.app may need xattr or other approval, since not a registered apple developer.
 
 Fixes and additions to gmol:
 . fixed download (File/Open URL) of pdb files from files.rcsb.org/download
@@ -29,3 +31,6 @@ Developer notes:
   {
     glNormal3dv(static_cast<const FTGL_DOUBLE*>(normal.Normalise()));
   }
+
+main git branch continues with Qt5 with mods to compile/build on Apple/M-series.  will release build v1.9-arm64.
+new branch v1.9-qt6 working to get qt6 compatibility, especially needed to replace webkit with webengine.
