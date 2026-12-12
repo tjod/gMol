@@ -14,6 +14,7 @@ misc/
 *.save
 *.pov
 *.inc
+*.dmg
 gramps.deb
 src/gramps/gramps
 moc_*
@@ -23,7 +24,7 @@ gmol.app
 dbchem
 dbsurf
 tetsurf
-build-*
+build/
 CMakeLists.txt.user
 *.pro.user*
 ui_controls.h
