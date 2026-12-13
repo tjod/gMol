@@ -36,7 +36,7 @@ MainWindow::MainWindow()
 */
     createActions();
     createMenus();
-    createDockWindows();
+    createDockWidgets();
 
     connect(this, SIGNAL(restore()), chemWidget, SLOT(restore()));
     connect(cmdInput,  SIGNAL(returnPressed()),   this,  SLOT(processCmd()));
@@ -147,13 +147,15 @@ QAction *MainWindow::addMenuItem(QDockWidget *dock, QString tip) {
     return act;
 }
 
-void MainWindow::createDockWindows() {
+void MainWindow::createDockWidgets() {
     logDock = new QDockWidget("Log", this);
     logDock->setObjectName("logDock"); // for qss styling
     logDock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
 
 //  command is composite widget for output and input
     cmdWidget = new QWidget(logDock);
+    cmdWidget->setMinimumSize(QSize(500,500));
+    cmdWidget->setMaximumSize(QSize(1000,1000));
     cmdOutput = new QPlainTextEdit(cmdWidget);
     cmdInput  = new QLineEdit(cmdWidget);
     cmdInput->setPlaceholderText("enter gramps commands here");
@@ -193,7 +195,9 @@ void MainWindow::createDockWindows() {
     chemDock->setWidget(chemWidget);
     addDockWidget(Qt::LeftDockWidgetArea, chemDock);
     addMenuItem(chemDock, tr("Toggle gMol tree control"));
-    chemDock->setMinimumWidth(450);
+    //chemDock->setMinimumWidth(450);
+    chemWidget->setMinimumSize(QSize(500,500));
+    chemWidget->setMaximumSize(QSize(1000,1000));
     //connect(chemDock, SIGNAL(visibilityChanged(bool)), this, SLOT(dockVisible(bool)));
 #endif
     addMenuItem(logDock, tr("Toggle command log"));    
@@ -475,7 +479,9 @@ void MainWindow::showTextWebPage(const QString text, const QString title) {
     bool canDelete = true;
     bool allowAccess = false;
     WebWidget *webView = new WebWidget(webDock, canDelete, allowAccess);
-    webView->setMinimumWidth(450);
+    //webView->setMinimumWidth(450);
+    webView->setMinimumSize(QSize(500,500));
+    webView->setMaximumSize(QSize(1000,1000));
     webView->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
     webDock->setWidget(webView);
     webDock->setWindowTitle(title);

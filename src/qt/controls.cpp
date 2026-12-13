@@ -15,10 +15,14 @@ C *************************************************************
 #include "ui_controls.h"
 #include "gramps.h"
 
+QSize mysize = QSize(450,600);
 Controls::Controls(QWidget *parent)
     : QWidget(parent)
 {
     setupUi(this);
+    if (layout()) {
+        layout()->setSizeConstraint(QLayout::SetFixedSize);
+    }
 }
 
 Controls::~Controls()
@@ -56,12 +60,15 @@ void Controls::setupConnections()
 
 QSize Controls::minimumSizeHint() const
 {
-    return QSize(300, 460);
+    return QSize(mysize);
 }
-
+QSize Controls::maximumSizeHint() const
+{
+    return QSize(mysize);
+}
 QSize Controls::sizeHint() const
 {
-    return QSize(300, 460);
+    return QSize(mysize);
 }
 
 /*

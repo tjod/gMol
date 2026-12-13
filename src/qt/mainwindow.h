@@ -93,7 +93,7 @@ private:
     //void demoIntro();
     void loadFile(const QString &fileName);
 
-    void createDockWindows();
+    void createDockWidgets();
     void createActions();
     void createMenus();
     void webViewConnections(WebWidget*, bool allowAccess);

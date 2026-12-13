@@ -21,6 +21,8 @@ WebWidget::WebWidget(QWidget *parent, bool canDelete, bool allowAccess)
     gramps = new Gramps();
     gmol = new Gmol();
     this->canDelete = canDelete;
+    this->setMinimumSize(QSize(500,500));
+    this->setMaximumSize(QSize(1000,1000));
     setStyle(QStyleFactory::create("Fusion"));  // fixes radio and checkbox bug in webkit
     canReload = true;  // until set otherwise for pdb and sdf loaded from url
     //dock = parent;

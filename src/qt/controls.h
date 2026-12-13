@@ -23,6 +23,7 @@ public:
     ~Controls();
 
     QSize minimumSizeHint() const;
+    QSize maximumSizeHint() const;
     QSize sizeHint() const;
 
 public slots:
