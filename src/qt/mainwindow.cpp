@@ -46,8 +46,8 @@ MainWindow::MainWindow()
     connect(chemWidget,  SIGNAL(cmdReady(const QString)),  this, SLOT(doCmd(const QString)));
     connect(chemWidget,  SIGNAL(msgReady(const QString)),  this, SLOT(showStatus(const QString)));
     connect(chemWidget,  SIGNAL(fatal(const QString)),     this, SLOT(fatal(const QString)));
-    connect(chemWidget,  SIGNAL(textWebPage(const QString, const QString)),
-                     this, SLOT(showTextWebPage(const QString, const QString)));
+    // connect(chemWidget,  SIGNAL(textWebPage(const QString, const QString)),
+    //                  this, SLOT(showTextWebPage(const QString, const QString)));
     tabifyDockWidget(logDock, chemDock);
 #endif
     logDock->hide();
@@ -76,6 +76,7 @@ MainWindow::MainWindow()
     // don't let the title change as page changes
     helpView->disconnect(SIGNAL(loadFinished(bool))); // was connected in webViewConnections
     helpDock->setWindowTitle(tr("Help"));
+    resizeDocks({helpDock}, {500}, Qt::Horizontal);
     //connect(helpDock, SIGNAL(visibilityChanged(bool)), this, SLOT(dockVisible(bool)));
 
     QFile *startPage = new QFile(QDir::homePath() + "/gmol.html");
@@ -106,6 +107,17 @@ void MainWindow::gotDoubleClick(const QPoint &globalP, const QPoint &p, Qt::Mous
 
 QString MainWindow::showDock(QDockWidget *dock) {
     QString title = "";
+
+    // if (dock->isFloating()) {
+    //     dock->setWindowFlags(
+    //         Qt::Window
+    //         | Qt::WindowTitleHint
+    //         | Qt::WindowSystemMenuHint
+    //         | Qt::WindowMinMaxButtonsHint
+    //         | Qt::WindowCloseButtonHint
+    //         );
+    // }
+
     dock->show();
     dock->raise();
     if (dock == logDock) {
@@ -130,10 +142,7 @@ void MainWindow::showdock(bool b) {
     if (b) {
         title = showDock(dock);
     } else {
-//        if (dock->isFloating()) {
-//            dock->setFloating(false);
-//            //dock->showMinimized();
-//        }
+        dock->hide();
     }
     //showStatus(title);
     //qDebug() << "showdock" << title << b;
@@ -168,7 +177,8 @@ void MainWindow::createDockWidgets() {
     cmdOutput->setFocusProxy(cmdInput);
     cmdWidget->setLayout(cmdLayout);
     cmdOutput->setFont( QFont("Courier", 12) );
-    cmdOutput->setMinimumWidth(450);
+    //cmdOutput->setMinimumWidth(450);
+
 
     logDock->setWidget(cmdWidget);
     addDockWidget(Qt::LeftDockWidgetArea, logDock);
@@ -177,6 +187,10 @@ void MainWindow::createDockWidgets() {
 // control widget
     controlDock = new QDockWidget(tr("Control"), this);
     controlWidget = new Controls(controlDock);
+    // if (layout()) {
+    //     layout()->setSizeConstraint(QLayout::SetFixedSize);
+    // }
+    controlWidget->setFixedSize( QSize(460,700));
     controlWidget->setupConnections();
     controlDock->setWidget(controlWidget);
     addDockWidget(Qt::LeftDockWidgetArea, controlDock);
@@ -192,12 +206,12 @@ void MainWindow::createDockWidgets() {
     chemDock = new QDockWidget(tr("gMol"), this);
     chemDock->setObjectName("chemDock"); // for qss styling
     chemWidget = new ChemWidget(chemDock);
+    chemWidget->setMinimumSize(QSize(500,500));
+    chemWidget->setMaximumSize(QSize(1000,1000));
     chemDock->setWidget(chemWidget);
     addDockWidget(Qt::LeftDockWidgetArea, chemDock);
     addMenuItem(chemDock, tr("Toggle gMol tree control"));
     //chemDock->setMinimumWidth(450);
-    chemWidget->setMinimumSize(QSize(500,500));
-    chemWidget->setMaximumSize(QSize(1000,1000));
     //connect(chemDock, SIGNAL(visibilityChanged(bool)), this, SLOT(dockVisible(bool)));
 #endif
     addMenuItem(logDock, tr("Toggle command log"));    
@@ -460,8 +474,11 @@ QDockWidget * MainWindow::openUrl(QString url, bool canDelete)
     if(Url.isValid()) {
       webDock = new QDockWidget("web", this);
       webView = new WebWidget(webDock, canDelete, allowAccess);
-      webView->setMinimumWidth(450);
-      webView->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
+      webView->setMinimumSize(QSize(500,500));
+      webView->setMaximumSize(QSize(1000,1000));
+      //webView->resize(QSize(500,500));
+      //webView->setMinimumWidth(450);
+      //webView->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
       webDock->setWidget(webView);
       addDockWidget(Qt::LeftDockWidgetArea, webDock);
       addMenuItem(webDock, tr("Toggle"));
@@ -474,26 +491,26 @@ QDockWidget * MainWindow::openUrl(QString url, bool canDelete)
     }
     return webDock;
 }
-void MainWindow::showTextWebPage(const QString text, const QString title) {
-    QDockWidget *webDock = new QDockWidget("web", this);
-    bool canDelete = true;
-    bool allowAccess = false;
-    WebWidget *webView = new WebWidget(webDock, canDelete, allowAccess);
-    //webView->setMinimumWidth(450);
-    webView->setMinimumSize(QSize(500,500));
-    webView->setMaximumSize(QSize(1000,1000));
-    webView->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
-    webDock->setWidget(webView);
-    webDock->setWindowTitle(title);
-    addDockWidget(Qt::LeftDockWidgetArea, webDock);
-    addMenuItem(webDock, tr("Toggle"));
-    //webDock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable | QDockWidget::DockWidgetClosable);
-    webViewConnections(webView, allowAccess);
-    tabifyDockWidget(logDock, webDock);
-    QString content = "<header><title>"+title+"</title></header>"+text;
-    //qDebug() << content << content.toHtmlEscaped();
-    webView->setHtml(content);
-}
+// void MainWindow::showTextWebPage(const QString text, const QString title) {
+//     QDockWidget *webDock = new QDockWidget("web", this);
+//     bool canDelete = true;
+//     bool allowAccess = false;
+//     WebWidget *webView = new WebWidget(webDock, canDelete, allowAccess);
+//     //webView->setMinimumWidth(450);
+//     webView->setMinimumSize(QSize(500,500));
+//     webView->setMaximumSize(QSize(1000,1000));
+//     //webView->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
+//     webDock->setWidget(webView);
+//     webDock->setWindowTitle(title);
+//     addDockWidget(Qt::LeftDockWidgetArea, webDock);
+//     addMenuItem(webDock, tr("Toggle"));
+//     //webDock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable | QDockWidget::DockWidgetClosable);
+//     webViewConnections(webView, allowAccess);
+//     tabifyDockWidget(logDock, webDock);
+//     QString content = "<header><title>"+title+"</title></header>"+text;
+//     //qDebug() << content << content.toHtmlEscaped();
+//     webView->setHtml(content);
+// }
 
 void MainWindow::webViewConnections(WebWidget *view, bool allowAccess) {
     connect(view,  SIGNAL(msgReady(const QString)),  this, SLOT(showStatus(const QString)));

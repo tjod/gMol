@@ -59,7 +59,7 @@ private slots:
     QString saveas();
     QString saveas(QString fileName);
     void openUrl();
-    void showTextWebPage(const QString, const QString );
+    //void showTextWebPage(const QString, const QString );
 
     void snap();
     void reset();

@@ -15,14 +15,11 @@ C *************************************************************
 #include "ui_controls.h"
 #include "gramps.h"
 
-QSize mysize = QSize(450,600);
+QSize mysize = QSize(460,700);
 Controls::Controls(QWidget *parent)
     : QWidget(parent)
 {
     setupUi(this);
-    if (layout()) {
-        layout()->setSizeConstraint(QLayout::SetFixedSize);
-    }
 }
 
 Controls::~Controls()
