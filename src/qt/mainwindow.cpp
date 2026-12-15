@@ -29,6 +29,8 @@ MainWindow::MainWindow()
     glWidget = new GLWidget;
     glWidget->resize(500,500);
     setCentralWidget(glWidget);
+    connect(glWidget,  SIGNAL(msgReady(const QString)),  this, SLOT(showStatus(const QString)));
+
     this->move(100,100);    
 /*
     connect(this, SIGNAL(visibilityChanged(QWindow::Visibility)),

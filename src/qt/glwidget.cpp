@@ -85,6 +85,15 @@ void GLWidget::wheelEvent(QWheelEvent *event)
     int flag = 0;
     g0hires_(&flag);
 
+    Qt::ScrollPhase phase = event->phase();
+    if (phase == Qt::ScrollEnd) {
+        // Trackpad gesture on macOS has finished
+        flag = 1;
+        g0hires_(&flag);
+        //emit msgReady("scroll ended");
+        update_display = 1;
+    }
+
     QPoint delta = event->angleDelta();
     if (0 != delta.y()) {
             //qDebug() << "delta" << delta;

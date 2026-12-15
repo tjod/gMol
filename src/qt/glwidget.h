@@ -40,6 +40,7 @@ signals:
     void mousePressed(const QPoint &,const QPoint &,Qt::MouseButton);
     void doubleClick(const QPoint &,const QPoint &,Qt::MouseButton);
     void advanceDone();
+    void msgReady(const QString);
 protected:
     void initializeGL();
     void paintGL();
