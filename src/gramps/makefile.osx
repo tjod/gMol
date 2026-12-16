@@ -1,4 +1,4 @@
-MACOS_MIN_VER = -mmacosx-version-min=14.4
+MACOS_MIN_VER = -mmacosx-version-min=15.6
 
 CFLAGS   += $(MACOS_MIN_VER)
 CXXFLAGS += $(MACOS_MIN_VER)

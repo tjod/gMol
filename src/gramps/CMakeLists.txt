@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-#set(CMAKE_OSX_DEPLOYMENT_TARGET "14.4" CACHE STRING "Minimum macOS deployment version")
+set(CMAKE_OSX_DEPLOYMENT_TARGET "15.6" CACHE STRING "Minimum macOS deployment version")
 set(CMAKE_Fortran_COMPILER "/opt/homebrew/bin/gfortran")
 
 project(gramps LANGUAGES Fortran C CXX)
