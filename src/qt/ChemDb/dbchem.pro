@@ -20,7 +20,7 @@ CONFIG += console
 macx {
   CONFIG -= app_bundle
   QMAKE_MAC_SDK = macosx
- #QMAKE_MACOSX_DEPLOYMENT_TARGET = 12.0
+  QMAKE_MACOSX_DEPLOYMENT_TARGET = 15.6
   CONFIG += glu #c++17
   #INCLUDEPATH  += /usr/local/include/openbabel3/ ../
   QMAKE_CXXFLAGS     += -D__APPLE__  -std=c++11

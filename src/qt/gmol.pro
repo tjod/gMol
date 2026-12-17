@@ -74,7 +74,7 @@ macx {
    ICON = gmol.icns
    QMAKE_CXXFLAGS += -D__APPLE__
    #QMAKE_MAC_SDK = macosx13.1
-   #QMAKE_MACOSX_DEPLOYMENT_TARGET = 12.7
+   QMAKE_MACOSX_DEPLOYMENT_TARGET = 15.6
    QMAKE_CXXFLAGS += -Wno-gnu-inline-cpp-without-extern
 }
 
