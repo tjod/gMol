@@ -20,6 +20,20 @@ extern MainWindow *mainWindow;
 
 // --- CustomWebPage Implementation ---
 
+static bool isSupportedMolFormat(const QString &ext)
+{
+    // custom files require processing by openbabel
+    static const QSet<QString> formats = {
+        "pdb", "ent", "cif", "mmcif",           // Crystallography / Macromolecules
+        "sdf", "sd", "mol", "mdl",              // MDL / BIOVIA
+        "mol2", "sy2",                          // Tripos Sybyl
+        "xyz", "smi", "smiles", "can", "inchi", // Coordinates & Line Notations
+        "cml", "pdbqt", "pqr", "gro", "g96",    // Computational / MD / Docking
+        "alc", "hin", "mop", "g03", "g09", "log"
+    };
+    return formats.contains(ext);
+}
+
 bool CustomWebPage::acceptNavigationRequest(const QUrl &url, NavigationType type, bool isMainFrame)
 {
     Q_UNUSED(isMainFrame);
@@ -30,19 +44,17 @@ bool CustomWebPage::acceptNavigationRequest(const QUrl &url, NavigationType type
         return false;
     }
 
-    // 2. Intercept local file:// links to .pdb / .sdf / .mol (Chromium displays local files as plain text instead of downloading)
+
+    // 2. Intercept local file:// links to .pdb / .sdf / ... (let Chromium display local files as plain text instead of downloading)
     if (url.isLocalFile()) {
         QString localPath = url.toLocalFile();
-        if (localPath.endsWith(".pdb", Qt::CaseInsensitive)) {
-            emit localMolClicked(localPath, "pdb");
-            return false;
-        }
-        if (localPath.endsWith(".sdf", Qt::CaseInsensitive) ||
-            localPath.endsWith(".mol", Qt::CaseInsensitive)) {
-            emit localMolClicked(localPath, "sdf");
+        QString ext = QFileInfo(localPath).suffix().toLower();
+        if (isSupportedMolFormat(ext)) {
+            emit localMolClicked(localPath, ext);
             return false;
         }
     }
+
 
     // 3. Update status bar on normal link clicks, let WebEngine navigate natively
     if (type == QWebEnginePage::NavigationTypeLinkClicked) {
@@ -137,20 +149,20 @@ void WebWidget::handleDownload(QWebEngineDownloadRequest *download)
     QString mime = download->mimeType();
     QString fileName = download->downloadFileName();
 
-    bool isPDB = (mime == "chemical/x-pdb" || fileName.endsWith(".pdb", Qt::CaseInsensitive));
-    bool isSDF = (mime == "chemical/x-mdl-sdfile" || fileName.endsWith(".sdf", Qt::CaseInsensitive) ||
-                  mime == "chemical/x-mdl-molfile" || fileName.endsWith(".mol", Qt::CaseInsensitive));
+    // bool isPDB = (mime == "chemical/x-pdb" || fileName.endsWith(".pdb", Qt::CaseInsensitive));
+    // bool isSDF = (mime == "chemical/x-mdl-sdfile" || fileName.endsWith(".sdf", Qt::CaseInsensitive) ||
+    //               mime == "chemical/x-mdl-molfile" || fileName.endsWith(".mol", Qt::CaseInsensitive));
 
-    if (isPDB || isSDF) {
+    QString ext = QFileInfo(download->downloadFileName()).suffix().toLower();
+    if (isSupportedMolFormat(ext)) {
         download->setDownloadDirectory(QDir::tempPath());
         download->accept();
 
-        QString format = isPDB ? "pdb" : "sdf";
-        connect(download, &QWebEngineDownloadRequest::isFinishedChanged, this, [this, download, format]() {
+        connect(download, &QWebEngineDownloadRequest::isFinishedChanged, this, [this, download, ext]() {
             if (!download->isFinished()) return;
 
             QString fullPath = QDir(download->downloadDirectory()).filePath(download->downloadFileName());
-            emit readMol(fullPath, format);
+            emit readMol(fullPath, ext);
             canReload = false;
             if (canDelete) deleteTab();
         });
