@@ -501,10 +501,11 @@ void MainWindow::showTextWebPage(const QString text, const QString title) {
 void MainWindow::webViewConnections(WebWidget *view, bool allowAccess) {
     connect(view,  SIGNAL(msgReady(const QString)),  this, SLOT(showStatus(const QString)));
     connect(view,  SIGNAL(cmdReady(const QString)),  this, SLOT(doCmd(const QString)));
+    connect(view,  SIGNAL(readMol(const QString, const QString)),
+            chemWidget, SLOT(readMol(const QString, const QString)));
     if (chemWidget != NULL) {
         connect(view,  SIGNAL(molReady(int)),  chemWidget, SLOT(molReady(int)));
-        connect(view,     SIGNAL(readMol(const QString, const QString)),
-                chemWidget, SLOT(readMol(const QString, const QString)));
+
     }
     if (allowAccess) {
         connect(view->gramps,  SIGNAL(cmdReady(const QString, bool)),  this, SLOT(doCmd(const QString, bool)));

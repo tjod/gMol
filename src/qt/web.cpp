@@ -1,12 +1,3 @@
-/*
-C *************************************************************
-C This file contains source code for the gMol computer program
-C  Copyright (C) 1981-2013 by TJ O'Donnell and
-C  Copyright (C) 2005-2013 gNova, Inc.
-C It is unlawful to modify or remove this copyright notice.
-C See the accompanying LICENSE file for further information. 
-C *************************************************************
-*/
 #include "web.h"
 #include "gramps.h"
 #include "gmol.h"
@@ -22,9 +13,10 @@ C *************************************************************
 #include <QStyleFactory>
 #include <QTemporaryFile>
 #include <QFileInfo>
+#include <QFile>
 #include <QDir>
 
-extern MainWindow *mainWindow; // need to access some widgets
+extern MainWindow *mainWindow;
 
 // --- CustomWebPage Implementation ---
 
@@ -32,27 +24,45 @@ bool CustomWebPage::acceptNavigationRequest(const QUrl &url, NavigationType type
 {
     Q_UNUSED(isMainFrame);
 
-    // Handle custom gramps:// scheme (replaces interceptLink scheme check)
+    // 1. Intercept custom gramps:// commands
     if (url.scheme() == "gramps") {
         emit grampsCommand(url.path());
         return false;
     }
 
-    // Intercept link clicks (replaces DelegateAllLinks + linkClicked)
+    // 2. Intercept local file:// links to .pdb / .sdf / .mol (Chromium displays local files as plain text instead of downloading)
+    if (url.isLocalFile()) {
+        QString localPath = url.toLocalFile();
+        if (localPath.endsWith(".pdb", Qt::CaseInsensitive)) {
+            emit localMolClicked(localPath, "pdb");
+            return false;
+        }
+        if (localPath.endsWith(".sdf", Qt::CaseInsensitive) ||
+            localPath.endsWith(".mol", Qt::CaseInsensitive)) {
+            emit localMolClicked(localPath, "sdf");
+            return false;
+        }
+    }
+
+    // 3. Update status bar on normal link clicks, let WebEngine navigate natively
     if (type == QWebEnginePage::NavigationTypeLinkClicked) {
         emit linkClickedCustom(url);
-        return false;
     }
 
     return true;
 }
 
+
 QWebEnginePage *CustomWebPage::createWindow(WebWindowType type)
 {
     Q_UNUSED(type);
-    // If JS calls window.open() or target="_blank" is clicked, open in a new tab via MainWindow
-    // Returning nullptr prevents WebEngine from spawning an unmanaged popup
-    return nullptr;
+    // Catch target="_blank" / window.open() URLs and route them through acceptNavigationRequest
+    QWebEnginePage *tempPage = new QWebEnginePage(profile(), this);
+    connect(tempPage, &QWebEnginePage::urlChanged, this, [this, tempPage](const QUrl &url) {
+        acceptNavigationRequest(url, QWebEnginePage::NavigationTypeLinkClicked, true);
+        tempPage->deleteLater();
+    });
+    return tempPage;
 }
 
 // --- WebWidget Implementation ---
@@ -66,23 +76,18 @@ WebWidget::WebWidget(QWidget *parent, bool canDelete, bool allowAccess)
     setStyle(QStyleFactory::create("Fusion"));
     canReload = true;
 
-    // Set custom page
     CustomWebPage *customPage = new CustomWebPage(this);
     setPage(customPage);
-
-    // Network manager strictly for fetching intercepted .pdb/.sdf/.mol files into memory
-    netManager = new QNetworkAccessManager(this);
-    connect(netManager, &QNetworkAccessManager::finished, this, &WebWidget::onChemicalFileDownloaded);
 
     connect(this, &QWebEngineView::loadFinished, this, &WebWidget::pageLoaded);
     connect(customPage, &QWebEnginePage::linkHovered, this, &WebWidget::showLink);
     connect(customPage, &CustomWebPage::linkClickedCustom, this, &WebWidget::openLink);
-    connect(customPage, &CustomWebPage::grampsCommand, this, &WebWidget::cmdReady);
+    connect(customPage, &CustomWebPage::grampsCommand, this, &WebWidget::cmdReady, Qt::QueuedConnection);
+    connect(customPage, &CustomWebPage::localMolClicked, this, &WebWidget::readMol, Qt::QueuedConnection);
 
-    // Handle downloads (replaces unsupportedContent & downloadRequested)
+    // Single entry point for all file downloads (.pdb, .sdf, .mol, etc.)
     connect(customPage->profile(), &QWebEngineProfile::downloadRequested, this, &WebWidget::handleDownload);
 
-    // Setup QWebChannel (replaces addToJavaScriptWindowObject)
     if (allowAccess) {
         setupWebChannel();
     }
@@ -109,18 +114,7 @@ void WebWidget::setupWebChannel()
 void WebWidget::loadUrl(const QUrl &url)
 {
     emit msgReady(url.path());
-
-    // If directly loading a chemical file URL, fetch it via QNetworkAccessManager
-    QString path = url.path();
-    if (path.endsWith(".pdb", Qt::CaseInsensitive) ||
-        path.endsWith(".sdf", Qt::CaseInsensitive) ||
-        path.endsWith(".mol", Qt::CaseInsensitive)) {
-        fetchChemicalFile(url);
-        return;
-    }
-
-    setHtml("Loading " + url.toString());
-    load(url);
+    load(url); // WebEngine handles both pages and file downloads automatically
 }
 
 void WebWidget::showLink(const QString &link)
@@ -128,58 +122,42 @@ void WebWidget::showLink(const QString &link)
     emit msgReady(link);
 }
 
+void WebWidget::openLink(const QUrl &url)
+{
+    // Just update status message; acceptNavigationRequest returned true so WebEngine handles the rest
+    emit msgReady(url.path());
+}
+
 void WebWidget::handleDownload(QWebEngineDownloadRequest *download)
 {
-    QUrl url = download->url();
+    if (download->page() != page()) {
+        return;
+    }
+
     QString mime = download->mimeType();
     QString fileName = download->downloadFileName();
 
-    qDebug() << "Download requested:" << url << mime << fileName;
+    bool isPDB = (mime == "chemical/x-pdb" || fileName.endsWith(".pdb", Qt::CaseInsensitive));
+    bool isSDF = (mime == "chemical/x-mdl-sdfile" || fileName.endsWith(".sdf", Qt::CaseInsensitive) ||
+                  mime == "chemical/x-mdl-molfile" || fileName.endsWith(".mol", Qt::CaseInsensitive));
 
-    // Intercept chemical files instead of saving to default Downloads folder
-    if (mime == "chemical/x-pdb" || fileName.endsWith(".pdb", Qt::CaseInsensitive) ||
-        mime == "chemical/x-mdl-sdfile" || fileName.endsWith(".sdf", Qt::CaseInsensitive) ||
-        mime == "chemical/x-mdl-molfile" || fileName.endsWith(".mol", Qt::CaseInsensitive)) {
-        download->cancel();
-        fetchChemicalFile(url);
+    if (isPDB || isSDF) {
+        download->setDownloadDirectory(QDir::tempPath());
+        download->accept();
+
+        QString format = isPDB ? "pdb" : "sdf";
+        connect(download, &QWebEngineDownloadRequest::isFinishedChanged, this, [this, download, format]() {
+            if (!download->isFinished()) return;
+
+            QString fullPath = QDir(download->downloadDirectory()).filePath(download->downloadFileName());
+            emit readMol(fullPath, format);
+            canReload = false;
+            if (canDelete) deleteTab();
+        });
         return;
     }
 
-    // For normal downloads, accept and save to temp/default location
     download->accept();
-}
-
-void WebWidget::fetchChemicalFile(const QUrl &url)
-{
-    QNetworkRequest request(url);
-    netManager->get(request);
-}
-
-void WebWidget::onChemicalFileDownloaded(QNetworkReply *reply)
-{
-    reply->deleteLater();
-    if (reply->error() != QNetworkReply::NoError) {
-        emit msgReady(reply->errorString());
-        page()->runJavaScript("document.body.innerHTML += '" + reply->errorString().toHtmlEscaped() + "'");
-        return;
-    }
-
-    QString header = reply->header(QNetworkRequest::ContentTypeHeader).toString();
-    QString path = reply->request().url().path();
-
-    if (header == "application/download" && reply->hasRawHeader("Content-Disposition")) {
-        QString dispo = reply->rawHeader("Content-Disposition");
-        path = dispo.section("filename=", 1, 1).remove('"');
-    }
-
-    QByteArray data = reply->readAll();
-
-    if (header == "chemical/x-pdb" || path.endsWith(".pdb", Qt::CaseInsensitive)) {
-        handlePDB(data, path);
-    } else if (header == "chemical/x-mdl-sdfile" || path.endsWith(".sdf", Qt::CaseInsensitive) ||
-               header == "chemical/x-mdl-molfile" || path.endsWith(".mol", Qt::CaseInsensitive)) {
-        handleSDF(data, path);
-    }
 }
 
 bool WebWidget::handlePDB(const QByteArray &data, const QString &path)
@@ -191,29 +169,6 @@ bool WebWidget::handlePDB(const QByteArray &data, const QString &path)
         canReload = false;
         if (canDelete) deleteTab();
         return true;
-    }
-    return false;
-}
-
-bool WebWidget::handleSDF(const QByteArray &data, const QString &path)
-{
-    QString smol = QString::fromUtf8(data);
-    if (!smol.isEmpty()) {
-        QString tmplate = QDir::tempPath() + "/" + QFileInfo(path).fileName();
-        QTemporaryFile *tmpFile = new QTemporaryFile(tmplate);
-        tmpFile->setAutoRemove(false);
-        if (tmpFile->open()) {
-            QTextStream stream(tmpFile);
-            stream << smol;
-            tmpFile->close();
-            emit readMol(tmpFile->fileName(), "sdf");
-            canReload = false;
-            if (canDelete) deleteTab();
-            return true;
-        } else {
-            qDebug() << "can't open file" << tmpFile->fileName();
-            emit msgReady("can't open file " + tmpFile->fileName());
-        }
     }
     return false;
 }
@@ -262,19 +217,6 @@ void WebWidget::openLinkInNewTab()
     if (act) {
         mainWindow->openUrl(act->data().toString(), true);
         triggerPageAction(QWebEnginePage::Stop);
-    }
-}
-
-void WebWidget::openLink(const QUrl &url)
-{
-    emit msgReady(url.path());
-    if (url.path().endsWith(".pdb", Qt::CaseInsensitive) ||
-        url.path().endsWith(".sdf", Qt::CaseInsensitive) ||
-        url.path().endsWith(".mol", Qt::CaseInsensitive)) {
-        mainWindow->openUrl(url.toString(), true);
-        triggerPageAction(QWebEnginePage::Stop);
-    } else {
-        load(url);
     }
 }
 

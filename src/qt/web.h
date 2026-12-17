@@ -14,8 +14,6 @@ C *************************************************************
 #include <QWebEnginePage>
 #include <QWebEngineDownloadRequest>
 #include <QWebChannel>
-#include <QNetworkAccessManager>
-#include <QNetworkReply>
 #include <QMainWindow>
 #include "gramps.h"
 #include "gmol.h"
@@ -36,6 +34,7 @@ protected:
 signals:
     void linkClickedCustom(const QUrl &url);
     void grampsCommand(const QString &path);
+    void localMolClicked(const QString &filePath, const QString &format);
 };
 
 class WebWidget : public QWebEngineView
@@ -55,7 +54,7 @@ public slots:
     void setupWebChannel();
     void showLink(const QString &link);
     void handleDownload(QWebEngineDownloadRequest *download);
-    void onChemicalFileDownloaded(QNetworkReply *reply);
+    //void onChemicalFileDownloaded(QNetworkReply *reply);
     void pageLoaded(bool ok);
     void deleteTab();
     void loadStart();
@@ -74,10 +73,10 @@ protected:
 private:
     QUrl urlLoading;
     QWebChannel *channel = nullptr;
-    QNetworkAccessManager *netManager = nullptr;
-    void fetchChemicalFile(const QUrl &url);
+    //QNetworkAccessManager *netManager = nullptr;
+    //void fetchChemicalFile(const QUrl &url);
     bool handlePDB(const QByteArray &data, const QString &path);
-    bool handleSDF(const QByteArray &data, const QString &path);
+    //bool handleSDF(const QByteArray &data, const QString &path);
 };
 
 #endif // WEB_H
