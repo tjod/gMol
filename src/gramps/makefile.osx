@@ -54,6 +54,7 @@ all: qtgramps.a
 
 qtgramps.a: FFLAGS += -DQT
 qtgramps.a: CFLAGS += -DQT
+qtgramps.a: CXXFLAGS += -DQT
 qtgramps.a: $(O1) $(O2) $(O4)
 	rm -f $@
 	$(AR) -r $@ $(O1) $(O2) $(O4) $(GLUTOB)
