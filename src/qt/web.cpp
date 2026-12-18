@@ -38,11 +38,11 @@ bool CustomWebPage::acceptNavigationRequest(const QUrl &url, NavigationType type
 {
     Q_UNUSED(isMainFrame);
 
-    // 1. Intercept custom gramps:// commands
-    if (url.scheme() == "gramps") {
-        emit grampsCommand(url.path());
-        return false;
-    }
+    // // 1. Intercept custom gramps:// commands
+    // if (url.scheme() == "gramps") {
+    //     emit grampsCommand(url.path());
+    //     return false;
+    // }
 
 
     // 2. Intercept local file:// links to .pdb / .sdf / ... (let Chromium display local files as plain text instead of downloading)
@@ -94,7 +94,7 @@ WebWidget::WebWidget(QWidget *parent, bool canDelete, bool allowAccess)
     connect(this, &QWebEngineView::loadFinished, this, &WebWidget::pageLoaded);
     connect(customPage, &QWebEnginePage::linkHovered, this, &WebWidget::showLink);
     connect(customPage, &CustomWebPage::linkClickedCustom, this, &WebWidget::openLink);
-    connect(customPage, &CustomWebPage::grampsCommand, this, &WebWidget::cmdReady, Qt::QueuedConnection);
+    //connect(customPage, &CustomWebPage::grampsCommand, this, &WebWidget::cmdReady, Qt::QueuedConnection);
     connect(customPage, &CustomWebPage::localMolClicked, this, &WebWidget::readMol, Qt::QueuedConnection);
 
     // Single entry point for all file downloads (.pdb, .sdf, .mol, etc.)

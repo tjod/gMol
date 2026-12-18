@@ -33,7 +33,7 @@ protected:
 
 signals:
     void linkClickedCustom(const QUrl &url);
-    void grampsCommand(const QString &path);
+    //void grampsCommand(const QString &path);
     void localMolClicked(const QString &filePath, const QString &format);
 };
 
