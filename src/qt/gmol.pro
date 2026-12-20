@@ -22,7 +22,8 @@ HEADERS = glwidget.h \
     mainwindow.h \
     gmolApp.h \
     atom_values.h \
-    fileDownload.h
+    fileDownload.h \
+    ../gramps/bridge.h
 SOURCES = glwidget.cpp \
     controls.cpp \
     #web.cpp \

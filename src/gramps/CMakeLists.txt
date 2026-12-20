@@ -19,6 +19,7 @@ set(SOURCE_FILES
         vac_stipple.h
         stb_wrapper.h
         ffmpeg_wrapper.h
+		bridge.h
         #openjpeg_wrapper.h
     #main
 	gramps.c

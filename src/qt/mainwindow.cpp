@@ -514,7 +514,7 @@ void MainWindow::webViewConnections(WebWidget *view, bool allowAccess) {
 
 void MainWindow::snap()
 {
-    QString fileName = QFileDialog::getSaveFileName(this, "Image file", "", tr("All Files (*);;JPEG Image (*.jpg *.jpeg);;PNG Image (*.png)"));
+    QString fileName = QFileDialog::getSaveFileName(this, "Image file", "", tr("All Files (*);;JPEG Image (*.jpg *.jpeg);;PNG Image (*.png);;MP4 Image (*.mp4)"));
 
     if (!fileName.isEmpty()) {
         // snap screen to file
@@ -528,8 +528,17 @@ void MainWindow::snap()
         file.remove();
 
         doCmd("snap \"" + fileName + "\"");
+        // Reads strictly from the QOpenGLWidget's internal FBO (ignores QDockWidgets)
+        // QImage frame = glWidget->grabFramebuffer();
+
+        // if (fileName.endsWith(".png")) {
+        //   frame.save(fileName, "PNG");
+        // } else if (fileName.endsWith("jpg")) {
+        //   frame.save(fileName, "JPG", 92);
+        // }
     }
 }
+
 void MainWindow::reset() {
     doCmd("reset/rot/tran/leave LWorld");
 }

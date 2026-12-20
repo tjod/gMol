@@ -12,6 +12,7 @@ C *************************************************************
 #include <QtOpenGL>
 #include <QStatusBar>
 #include "gramps.h"
+#include "../gramps/bridge.h"
 #include <QDebug>
 #include <QStringList>
 #include <OpenGL/glu.h>
@@ -63,6 +64,7 @@ grampsPick Gramps::doubleClickProcess(const QPoint &p, Qt::MouseButton b) {
     }
     return gp;
 }
+
 grampsPick Gramps::fromPick(QPoint p) {
     grampsPick gp;
     gp.objid = 0;
@@ -86,6 +88,32 @@ grampsPick Gramps::fromPick(QPoint p) {
     return gp;
 }
 
+// grampsPick Gramps::fromPick(QPoint p) {
+//     GLWidget gl = mainWindow->glWidget;
+//     gl.makeCurrent();
+
+//     // 1. Scale logical mouse coordinates to physical Retina pixels
+//     const qreal dpr = mainWindow->devicePixelRatioF();
+//     //const int glX = qRound(event->position().x() * dpr);
+//     const int glX = p.x();
+//     // Flip Y: Qt top-left (0,0) -> OpenGL bottom-left (0,0)
+//     //const int glY = qRound((height() - event->position().y()) * dpr) - 1;
+//     const int glY = p.y() - 1;
+
+//     // 2. Bind QOpenGLWidget's internal FBO (not 0, which grabs the whole QMainWindow)
+//     glBindFramebuffer(GL_READ_FRAMEBUFFER, gl.defaultFramebufferObject());
+
+//     float depth = 1.0f;
+//     glReadPixels(glX, glY, 1, 1, GL_DEPTH_COMPONENT, GL_FLOAT, &depth);
+
+//     gl.doneCurrent();
+
+//     // 3. Unproject (glX, glY, depth) to world coordinates
+//     QVector3D winPos(glX, glY, depth);
+//     QRect viewport(0, 0, qRound(gl.width() * dpr), qRound(gl.height() * dpr));
+//     QVector3D worldPos = winPos.unproject(modelViewMatrix, projectionMatrix, viewport);
+// }
+
 //static
 int Gramps::idFromName(const QString name) {
     const char *gname;
@@ -96,7 +124,19 @@ int Gramps::idFromName(const QString name) {
 
 /* interface between fortran gramps functions and variables
    and qtgramps widgets and objects */
-
+void qtGLwindowSize(int *width, int *height) {
+    const qreal dpr = mainWindow->glWidget->devicePixelRatio();
+    *width  = qRound(mainWindow->glWidget->width() * dpr);
+    *height = qRound(mainWindow->glWidget->height() * dpr);
+}
+void qtReadPixels(int width, int height, GLenum type, unsigned char* buffer) {
+    // return buffer
+    // caller has allocated buffer of proper buffer_size = (size_t)width * height * 4;
+    mainWindow->glWidget->makeCurrent();
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, mainWindow->glWidget->defaultFramebufferObject());
+    glReadPixels(0, 0, width, height, type, GL_UNSIGNED_BYTE, buffer);
+    mainWindow->glWidget->doneCurrent();
+}
 void setkeys_(int * /*k*/) {
     return;
 }

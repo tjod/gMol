@@ -24,6 +24,7 @@ C *************************************************************
 #include <math.h>
 
 #include "gramps.h"
+#include "bridge.h"
 #include <FTGL/ftgl.h>
 FTGLfont *font3D = NULL;
 FTGLfont *fontBitmap = NULL;
@@ -311,6 +312,8 @@ void commout_(char *string) {
 int savewin_(char *snapfile, int *snaplen, char *snaptype, int *fcount, size_t slen)
 {
 // snaptype if fortran character*4, so padded with blanks to length; see strcmp below
+  int width;
+  int height;
   char filename[256];
   if (*fcount < 0) {
     int flen = *snaplen + 1;
@@ -323,12 +326,17 @@ int savewin_(char *snapfile, int *snaplen, char *snaptype, int *fcount, size_t s
     snapformat[flen] = '\0';
     // now replace the %08d with fcount
     sprintf(filename, snapformat, *fcount);
-  }
+  }  
 
+#ifdef QT
+    // qt6 puts docked windows into opengl context, so viewport is out
+  qtGLwindowSize(&width, &height);
+#else
   GLint viewport[4];
   glGetIntegerv(GL_VIEWPORT, viewport);
-  int width  = viewport[2];
-  int height = viewport[3];
+  width  = viewport[2];
+  height = viewport[3];
+#endif
 
 #if defined openjpeg
 #include "openjpeg_wrapper.h"
@@ -349,7 +357,7 @@ int savewin_(char *snapfile, int *snaplen, char *snaptype, int *fcount, size_t s
 
   } else if (0 == strcmp(snaptype, "mpeg") || 0 == strcmp(snaptype, "mp4 ")) {
      if (ffmpeg == NULL) {
-      ffmpeg = open_framebuffer_to_ffmpeg(filename, width, height, 60);
+      ffmpeg = open_framebuffer_to_ffmpeg(filename, width, height, 24);
      }
      // ffmpeg is left popen-ed for further calls (here) to save_framebuffer_to_ffmpeg
      // SNAP/NOADVANCE call close_savewin which pcloses ffmpeg

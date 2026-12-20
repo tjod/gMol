@@ -1,4 +1,5 @@
 #include "ffmpeg_wrapper.h"
+#include "bridge.h"
 #include <OpenGL/gl.h>
 #include <cstdio>
 #include <vector>
@@ -29,9 +30,12 @@ FILE* open_framebuffer_to_ffmpeg(const char *filename, int width, int height, in
 int save_framebuffer_to_ffmpeg(FILE *ffmpeg, int width, int height) {
 
  std::vector<unsigned char> buffer(width * height * 4);
-
+#ifdef QT
+ qtReadPixels(width, height, GL_RGBA, buffer.data());
+#else
  glPixelStorei(GL_PACK_ALIGNMENT, 1); // Prevents row-padding skew on odd widths
  glReadBuffer(GL_FRONT);
  glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, buffer.data());
+#endif
  return fwrite(buffer.data(), 1, buffer.size(), ffmpeg);
 }
