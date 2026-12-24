@@ -2,14 +2,14 @@
 #define BRIDGE_H
 
 #ifdef __cplusplus
-// cpp function in qt gramps.cpp
-void qtReadPixels(int width, int height, unsigned int type, unsigned char* buffer);
+
 extern "C" {
 #endif
 
 // C-compatible function signature
 void qtGLwindowSize(int *width, int *height);
-
+// cpp function in qt gramps.cpp
+void qtReadPixels(int x, int y, int width, int height, unsigned int type, unsigned int data_type, void* buffer);
 #ifdef __cplusplus
 }
 #endif
