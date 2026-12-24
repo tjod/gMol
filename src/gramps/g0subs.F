@@ -2946,46 +2946,46 @@ C
       return
       END
 C
-      INTEGER FUNCTION G0DUMP(ORDER)
-        IMPLICIT NONE
-#include "UDLIST.FOR"
-#include "G0COMMON.FOR"
-        INTEGER NREAD, i, j
-      LOGICAL ORDER
-      INTEGER ABUFF(2)
-C
-      if(worksize.lt.g0xwind .or. worksize.lt.g0ywind)then
-        g0dump=-1
-        return
-      end if
-c
-c    WRITE(UNIT)G0XWIND, G0YWIND
+c      INTEGER FUNCTION G0DUMP(ORDER)
+c        IMPLICIT NONE
+c#include "UDLIST.FOR"
+c#include "G0COMMON.FOR"
+c        INTEGER NREAD, i, j
+c      LOGICAL ORDER
+c      INTEGER ABUFF(2)
+cC
+c      if(worksize.lt.g0xwind .or. worksize.lt.g0ywind)then
+c        g0dump=-1
+c        return
+c      end if
+cc
+cc    WRITE(UNIT)G0XWIND, G0YWIND
 
-       ABUFF(1) = g0xwind
-       ABUFF(2) = g0ywind
-       i = fcwrite(ABUFF, 2)
-C      i= fcwrite(g0xwind,ONE)
-C      i= fcwrite(g0ywind,ONE)
-C    CALL READSO(SRCFRO)
-      IF(ORDER)THEN
-        ABUFF(1) = 1
-        i = fcwrite(ABUFF,1)
-          DO i=G0XWIND-1,0,-1
-          NREAD=g0read_rgb_buff(i,0, i,G0YWIND-1, WORK)
-        j= fcwrite(WORK, G0YWIND)
-        END DO
-      ELSE
-        ABUFF(1) = 0
-        i= fcwrite(ABUFF,1)
-          DO i=0,G0YWIND-1
-          NREAD=g0read_rgb_buff(0,i, G0XWIND-1,i, WORK)
-c      WRITE(UNIT)(WORK(j), j=1,G0XWIND)
-        j= fcwrite(WORK, G0XWIND)
-        END DO
-      END IF
-        G0DUMP=0
-        RETURN
-        END
+c       ABUFF(1) = g0xwind
+c       ABUFF(2) = g0ywind
+c       i = fcwrite(ABUFF, 2)
+cC      i= fcwrite(g0xwind,ONE)
+cC      i= fcwrite(g0ywind,ONE)
+cC    CALL READSO(SRCFRO)
+c      IF(ORDER)THEN
+c        ABUFF(1) = 1
+c        i = fcwrite(ABUFF,1)
+c          DO i=G0XWIND-1,0,-1
+c          NREAD=g0read_rgb_buff(i,0, i,G0YWIND-1, WORK)
+c        j= fcwrite(WORK, G0YWIND)
+c        END DO
+c      ELSE
+c        ABUFF(1) = 0
+c        i= fcwrite(ABUFF,1)
+c          DO i=0,G0YWIND-1
+c          NREAD=g0read_rgb_buff(0,i, G0XWIND-1,i, WORK)
+cc      WRITE(UNIT)(WORK(j), j=1,G0XWIND)
+c        j= fcwrite(WORK, G0XWIND)
+c        END DO
+c      END IF
+c        G0DUMP=0
+c        RETURN
+c        END
 C
       SUBROUTINE G0MODES
 C
