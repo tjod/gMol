@@ -31,7 +31,7 @@ int save_framebuffer_to_ffmpeg(FILE *ffmpeg, int width, int height) {
 
  std::vector<unsigned char> buffer(width * height * 4);
 #ifdef QT
- qtReadPixels(width, height, GL_RGBA, buffer.data());
+ qtReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, buffer.data());
 #else
  glPixelStorei(GL_PACK_ALIGNMENT, 1); // Prevents row-padding skew on odd widths
  glReadBuffer(GL_FRONT);

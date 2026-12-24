@@ -10,7 +10,7 @@ void saveScreenshotJPEG(const char* filename, int width, int height, int quality
     size_t buffer_size = (size_t)width * height * 3;
     unsigned char* pixels = (unsigned char*)malloc(buffer_size);
 #ifdef QT
-    qtReadPixels(width, height, GL_RGB, pixels);
+    qtReadPixels(0, 0, width, height, GL_RGB, GL_UNSIGNED_BYTE, pixels);
 #else
     // Read what user acutally sees
     glReadBuffer(GL_FRONT);
@@ -45,7 +45,7 @@ void saveScreenshotPNG(const char* filename, int width, int height) {
         }
 
 #ifdef QT
-        qtReadPixels(width, height, GL_RGBA, pixels);
+        qtReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
 #else        
         // 3. Ensure default framebuffer is bound for reading and specify front buffer
         glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
