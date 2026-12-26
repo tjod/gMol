@@ -89,6 +89,9 @@ grampsPick Gramps::fromPick(QPoint p) {
 }
 
 // grampsPick Gramps::fromPick(QPoint p) {
+
+//     grampsPick gp; // return value
+
 //     GLWidget gl = mainWindow->glWidget;
 //     gl.makeCurrent();
 
@@ -107,11 +110,28 @@ grampsPick Gramps::fromPick(QPoint p) {
 //     glReadPixels(glX, glY, 1, 1, GL_DEPTH_COMPONENT, GL_FLOAT, &depth);
 
 //     gl.doneCurrent();
-
+//
 //     // 3. Unproject (glX, glY, depth) to world coordinates
+//     GLfloat viewData[16];
+//     GLfloat projData[16];
+
+//     glGetFloatv(GL_MODELVIEW_MATRIX, viewData);
+//     glGetFloatv(GL_PROJECTION_MATRIX, projData);
+
+//     // QMatrix4x4(const float*) expects row-major data, so transpose OpenGL's column-major output
+//     QMatrix4x4 viewMatrix = QMatrix4x4(viewData).transposed();
+//     QMatrix4x4 projectionMatrix = QMatrix4x4(projData).transposed();
+
 //     QVector3D winPos(glX, glY, depth);
 //     QRect viewport(0, 0, qRound(gl.width() * dpr), qRound(gl.height() * dpr));
-//     QVector3D worldPos = winPos.unproject(modelViewMatrix, projectionMatrix, viewport);
+//     QVector3D worldPos = winPos.unproject(viewMatrix, projectionMatrix, viewport);
+
+//     gp.xyzw[0] = worldPos.x();
+//     gp.xyzw[1] = worldPos.y();
+//     gp.xyzw[2] = worldPos.z();
+//     gp.xyzw[3] = 1.0f;
+
+//     return gp;
 // }
 
 //static
@@ -129,12 +149,19 @@ void qtGLwindowSize(int *width, int *height) {
     *width  = qRound(mainWindow->glWidget->width() * dpr);
     *height = qRound(mainWindow->glWidget->height() * dpr);
 }
-void qtReadPixels(int width, int height, GLenum type, unsigned char* buffer) {
+void qtReadPixels(int x, int y, int width, int height, GLenum type, GLenum data_type, void* buffer) {
     // return buffer
     // caller has allocated buffer of proper buffer_size = (size_t)width * height * 4;
     mainWindow->glWidget->makeCurrent();
     glBindFramebuffer(GL_READ_FRAMEBUFFER, mainWindow->glWidget->defaultFramebufferObject());
-    glReadPixels(0, 0, width, height, type, GL_UNSIGNED_BYTE, buffer);
+    glReadPixels(x, y, width, height, type, data_type, buffer);
+    if (!buffer) return;
+    if (type == GL_DEPTH_COMPONENT) {
+        const float* floatBuf = static_cast<const float*>(buffer);
+        for (int i=0; i<width*height; ++i) {
+            printf("%f\n", floatBuf[i]);
+        }
+    }
     mainWindow->glWidget->doneCurrent();
 }
 void setkeys_(int * /*k*/) {
@@ -146,7 +173,14 @@ void setpickmatrix_() {
   //if (chosen_cursor == PICK_CURSOR) {
   if (chosen_cursor) {
    GLint viewport[4];
-   glGetIntegerv(GL_VIEWPORT,viewport);
+   // glGetIntegerv(GL_VIEWPORT,viewport);
+   // qt6 puts docked windows into opengl context, so viewport is out
+   int width=0, height=0;
+   qtGLwindowSize(&width, &height);
+   viewport[0] = 0;
+   viewport[1] = 0;
+   viewport[2] = width;
+   viewport[3] = height;
    //fprintf(stderr,"pick matrix %d %d\n", currx, curry);
    const qreal retinaScale = mainWindow->devicePixelRatio();  // QT5
    gluPickMatrix(currx*retinaScale, curry*retinaScale, PICKWIDTH,PICKWIDTH,viewport);

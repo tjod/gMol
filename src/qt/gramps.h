@@ -94,7 +94,7 @@ extern "C" void snapscreen_(char * filename, int width, int height, const uchar*
 #define SPINS  16777216
 #define SPIN1_BIT 24
 
-#define PICKWIDTH 5
+#define PICKWIDTH 3
 
 // gramps call these
 extern "C" void updategl_();
