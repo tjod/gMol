@@ -910,10 +910,10 @@ void bgnpoi_() {
  glBegin(GL_POINTS);
 }
 
-void bgnclo_() {
- //glDisable(GL_LIGHTING);
- glBegin(GL_LINE_LOOP); /* closed, continuous line */ 
-}
+// void bgnclo_() {
+//  //glDisable(GL_LIGHTING);
+//  glBegin(GL_LINE_LOOP); /* closed, continuous line */
+// }
 void bgnlin_() {
  glDisable(GL_LIGHTING);
  glBegin(GL_LINE_STRIP); /* continuous line */
@@ -941,10 +941,10 @@ void endpol_() {
  glEnd();
  //glEnable(GL_LIGHTING);
 }
-void endclo_() {
- glEnd();
- //glEnable(GL_LIGHTING);
-}
+// void endclo_() {
+//  glEnd();
+//  //glEnable(GL_LIGHTING);
+// }
 void endtst_() {
  glEnd();
  //glEnable(GL_LIGHTING);
