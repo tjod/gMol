@@ -445,11 +445,11 @@ void g0colormaterial_(int *flag) {
     glDisable(GL_COLOR_MATERIAL);
   }
 }
-void g0light_init_ () {
+void g0light_init_() {
 
  /* setup lighting, etc */
 
- int zero=0;
+ //int zero=0;
  glEnable(GL_LIGHTING);
  //glEnable(GL_COLOR_MATERIAL);
  //glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
@@ -457,11 +457,13 @@ void g0light_init_ () {
 }
 
 void g0initfog_() {
- glEnable(GL_FOG);                 // Turn Fog on
- glFogi(GL_FOG_MODE, GL_LINEAR);   // Which fog equation do I use?
-// glFogi(GL_FOG_MODE, GL_EXP);   // Which fog equation do I use?
-// glFogi(GL_FOG_MODE, GL_EXP2);   // Which fog equation do I use?
- glHint(GL_FOG_HINT, GL_NICEST);
+
+    glEnable(GL_FOG);                 // Turn Fog on
+    glFogi(GL_FOG_MODE, GL_LINEAR);   // Which fog equation do I use?
+    // glFogi(GL_FOG_MODE, GL_EXP);   // Which fog equation do I use?
+    // glFogi(GL_FOG_MODE, GL_EXP2);   // Which fog equation do I use?
+    glHint(GL_FOG_HINT, GL_NICEST);
+
 }
 void setfog_(GLfloat *fog_start, GLfloat *fog_end, GLfloat fogColor[4]) {
 // fprintf(stderr, "fog_start %f, fog_end %f\n", fog_start, fog_end);
@@ -888,6 +890,9 @@ void c3i_(int *r, int *g, int *b) {
 // fprintf (stderr, "c %d %d %d\n",*r, *g, *b);
  glColor3i(*r, *g, *b);
 }
+void c3u_(int *r, int *g, int *b) {
+    glColor3ub(*r, *g, *b);
+}
 void c3f_(float *v) {
 // fprintf (stderr, "c %f %f %f\n", v[0], v[1], v[2]);
  glColor3fv(v);
@@ -1157,17 +1162,27 @@ void g0worldcoords_(int *mx, int *my, float *tfmmat, float *xyzw) {
   // printf("%f ", tfmmat[i]);
  }
 // printf("\n");
-
+ winx = *mx; winy = *my;
+#ifdef QT
+ qtReadPixels (winx - PICKWIDTH/2, winy - PICKWIDTH/2, PICKWIDTH, PICKWIDTH, GL_DEPTH_COMPONENT, GL_FLOAT, wz);
+ int width = 0;
+ int height = 0;
+ qtGLwindowSize(&width, &height);
+ viewport[0] = 0;
+ viewport[1] = 0;
+ viewport[2] = width;
+ viewport[3] = height;
+#else
  glGetIntegerv(GL_VIEWPORT, viewport);
 // for (i=0; i<4; ++i) {
 //  printf("%d ", viewport[i]);
 // }
 // printf("\n");
-
 // glReadPixels (*mx, *my, 1, 1, GL_DEPTH_COMPONENT, GL_DOUBLE, &winz);
 // is there a bug in glReadPixels with GL_DOUBLE?
- glReadPixels (*mx - PICKWIDTH/2, *my - PICKWIDTH/2, PICKWIDTH, PICKWIDTH, GL_DEPTH_COMPONENT, GL_FLOAT, wz);
- winx = *mx; winy = *my;
+ glReadPixels (winx - PICKWIDTH/2, winy - PICKWIDTH/2, PICKWIDTH, PICKWIDTH, GL_DEPTH_COMPONENT, GL_FLOAT, wz);
+#endif
+
 // printf("%f %f", winx, winy);
 // find closest z in pick box; analogous to processHits
  winz = wz[0];
