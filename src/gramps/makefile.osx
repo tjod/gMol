@@ -21,7 +21,7 @@ CXXFLAGS += -DGL_SILENCE_DEPRECATION
 
 #LIBDIR = -L/home/tjo/Mesa-4.0.4/lib -L/usr/X11R6/lib/
 #LIBDIR = -L/usr/X11R6/lib/
-LIBS = $(LIBDIR) -lreadline -L/usr/local/opt/ftgl/lib -lftgl #-static -libgfortran libgcc_static.a
+LIBS = $(LIBDIR) -lreadline -L/opt/homebrew/lib -lftgl #-static -libgfortran libgcc_static.a
 
 #FRAMEWORKS = -framework GLUT -framework OpenGL -framework Cocoa
 FRAMEWORKS = -framework OpenGL -framework GLUT
@@ -71,10 +71,10 @@ mtk_display: $(O1) $(O2) $(O4) mtk_display.o
 	$(FC) -o $@ mtk_display.o $(O1) $(O2) $(O4) $(LIBS) -lsphere -lfgl -lfm -lgl_s $(XLIBS_s)  -lI77
 	strip $@
 
-gramps.deb: FFLAGS += -g -O0 
-#gramps.deb: FFLAGS += -ggdb -gdwarf-2
+#gramps.deb: FFLAGS += -g -O0 
+gramps.deb: FFLAGS += -g -gdwarf-4 -O0
 gramps.deb: $(O1) $(O2) $(O4) gramps.o
-	$(FC) -o $@ -g -O1 gramps.o $(O1) $(O2) $(O4) $(LIBS) $(FRAMEWORKS)
+	$(FC) -o $@ -g -O1 gramps.o $(O1) $(O2) $(O4) $(LIBS) $(FRAMEWORKS) -lc++
 
 gramps.prof: $(O1) $(O2) $(O4) gramps.o
 	$(FC) -o $@  -p -O1 gramps.o $(O1) $(O2) $(O4) $(LIBS) -lfgl -lsphere -lfm -lgl
