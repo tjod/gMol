@@ -1118,7 +1118,9 @@ int g0pickprocess(int mx, int my, float (*xyzw)[4]) {
   int hits;
   int ihit;
   int forpick;
-
+  for (int i=0; i < BUFSIZE; ++i) {
+      selectBuf[i] = 0;
+  }
   glSelectBuffer(BUFSIZE,selectBuf);
   glRenderMode(GL_SELECT);
   glInitNames();

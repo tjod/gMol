@@ -2,7 +2,7 @@
 #FC = /opt/local/bin/gfortran
 
 QMAKE_CXXFLAGS += -DCHEM  -DPDBREADER
-QMAKE_CXXFLAGS_DEBUG += -DDEBUG
+#QMAKE_CXXFLAGS_DEBUG += -DDEBUG
 #QMAKE_CXXFLAGS_RELEASE
 QMAKE_INFO_PLIST = Info.plist
 QT += core gui widgets opengl openglwidgets network sql webenginewidgets

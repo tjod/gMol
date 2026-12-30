@@ -76,6 +76,7 @@ grampsPick Gramps::fromPick(QPoint p) {
     currx = p.x();
     curry = height - p.y();
     const qreal retinaScale = mainWindow->devicePixelRatio();  // QT5
+    mainWindow->glWidget->makeCurrent();
     gp.objid = g0pickprocess(currx*retinaScale, curry*retinaScale, &gp.xyzw);
     if (gp.objid > 0) {
         char name[41];
@@ -85,6 +86,7 @@ grampsPick Gramps::fromPick(QPoint p) {
     } else {
         gp.name = "";
     }
+    mainWindow->glWidget->doneCurrent();
     return gp;
 }
 
