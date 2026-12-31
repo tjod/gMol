@@ -20,6 +20,7 @@ QString gmolLib;
 QString grampsLib;
 
 int main(int argc, char *argv[]) {
+    qputenv("QTWEBENGINE_REMOTE_DEBUGGING", "9222");
     QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
     gmolApp *app = new gmolApp(argc, argv);
     app->setOrganizationName("gNova");
