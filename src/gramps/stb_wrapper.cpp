@@ -16,10 +16,13 @@ void saveScreenshotJPEG(const char* filename, int width, int height, int quality
     glReadBuffer(GL_FRONT);
 
     // Set pack alignment to 1 byte so rows aren't padded to 4-byte boundaries
+    GLint prev_alignment;
+    glGetIntegerv(GL_PACK_ALIGNMENT, &prev_alignment);
     glPixelStorei(GL_PACK_ALIGNMENT, 1);
 
     // Read pixels from the current framebuffer
     glReadPixels(0, 0, width, height, GL_RGB, GL_UNSIGNED_BYTE, pixels);
+    glPixelStorei(GL_PACK_ALIGNMENT, prev_alignment);
 #endif
 
     // Flip vertically (OpenGL origin is bottom-left; JPEG is top-left)
