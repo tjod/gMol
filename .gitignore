@@ -7,6 +7,7 @@ doc/
 hpmc/
 newSurf/
 misc/
+*.dmg
 *.o
 *.so
 *.a
@@ -23,7 +24,6 @@ gmol.app
 dbchem
 dbsurf
 tetsurf
-build-*
 CMakeLists.txt.user
 *.pro.user*
 ui_controls.h
@@ -31,6 +31,6 @@ deployment.pri
 .DS_Store
 .qtc_clangd/
 .qtcreator/
-src/gramps/build/
+build/
 gramps.cflags
 gramps.cxxflags
