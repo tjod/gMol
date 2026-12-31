@@ -1379,6 +1379,9 @@ int ChemWidget::addMolToDb(QString filename, QString fmt) {
     open(imol, true);
     emit molAdded(imol);
     progress->cancel();
+    if (!QFile::remove(filename)) {
+        qDebug() << filename << " not deleted.";
+    }
   } else {
 #endif
       //QSqlDatabase db = QSqlDatabase::database()
