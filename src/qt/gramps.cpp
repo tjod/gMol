@@ -157,7 +157,6 @@ void qtReadPixels(int x, int y, int width, int height, GLenum type, GLenum data_
     mainWindow->glWidget->makeCurrent();
     glBindFramebuffer(GL_READ_FRAMEBUFFER, mainWindow->glWidget->defaultFramebufferObject());
     glReadPixels(x, y, width, height, type, data_type, buffer);
-    if (!buffer) return;
     // if (type == GL_DEPTH_COMPONENT) {
     //     const float* floatBuf = static_cast<const float*>(buffer);
     //     for (int i=0; i<width*height; ++i) {
@@ -165,6 +164,7 @@ void qtReadPixels(int x, int y, int width, int height, GLenum type, GLenum data_
     //     }
     // }
     mainWindow->glWidget->doneCurrent();
+    if (!buffer) return;
 }
 
 void setkeys_(int * /*k*/) {
