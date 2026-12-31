@@ -15,6 +15,7 @@
 #include <QFileInfo>
 #include <QFile>
 #include <QDir>
+#include <QProcess>
 
 extern MainWindow *mainWindow;
 
@@ -146,12 +147,8 @@ void WebWidget::handleDownload(QWebEngineDownloadRequest *download)
         return;
     }
 
-    QString mime = download->mimeType();
-    QString fileName = download->downloadFileName();
-
-    // bool isPDB = (mime == "chemical/x-pdb" || fileName.endsWith(".pdb", Qt::CaseInsensitive));
-    // bool isSDF = (mime == "chemical/x-mdl-sdfile" || fileName.endsWith(".sdf", Qt::CaseInsensitive) ||
-    //               mime == "chemical/x-mdl-molfile" || fileName.endsWith(".mol", Qt::CaseInsensitive));
+    // QString mime = download->mimeType();
+    // QString fileName = download->downloadFileName();
 
     QString ext = QFileInfo(download->downloadFileName()).suffix().toLower();
     if (isSupportedMolFormat(ext)) {
@@ -196,9 +193,30 @@ void WebWidget::deleteTab()
 void WebWidget::contextMenuEvent(QContextMenuEvent *event)
 {
     QWebEngineContextMenuRequest *r = lastContextMenuRequest();
-    QMenu menu(this);
 
+    // Helper lambda to launch miniBrowser from Contents/MacOS
+    auto launchDevTools = []() {
+        // Shared across all WebWidget tabs for the lifetime of the app
+        static QProcess *devToolsProcess = new QProcess(qApp);
+
+        if (devToolsProcess->state() != QProcess::NotRunning) {
+            // Already open: bring the existing miniBrowser window to the front on macOS
+            qint64 pid = devToolsProcess->processId();
+            if (pid > 0) {
+                QString script = QString("tell application \"System Events\" to set frontmost of every process whose unix id is %1 to true").arg(pid);
+                QProcess::startDetached("/usr/bin/osascript", {"-e", script});
+            }
+            return;
+        }
+
+        // Not running (or previously closed by the user): start a fresh instance
+        QString miniBrowserPath = QCoreApplication::applicationDirPath() + "/miniBrowser";
+        devToolsProcess->start(miniBrowserPath, {"http://localhost:9222"});
+    };
+
+    // 1. Link right-click menu
     if (r && r->linkUrl().isValid()) {
+        QMenu menu(this);
         QAction *openNewTabAct = menu.addAction(tr("Open in new tab"));
         openNewTabAct->setData(r->linkUrl().toString());
         connect(openNewTabAct, &QAction::triggered, this, &WebWidget::openLinkInNewTab);
@@ -207,21 +225,37 @@ void WebWidget::contextMenuEvent(QContextMenuEvent *event)
         menu.addAction(pageAction(QWebEnginePage::DownloadLinkToDisk));
         menu.addSeparator();
         menu.addAction(pageAction(QWebEnginePage::CopyLinkToClipboard));
-        menu.exec(mapToGlobal(event->pos()));
+        menu.addSeparator();
+        menu.addAction(tr("Open DevTools"), this, launchDevTools);
+
+        menu.exec(event->globalPos());
         return;
     }
 
+    // 2. Deletable tab menu
     if (this->canDelete) {
+        QMenu menu(this);
         menu.addAction(pageAction(QWebEnginePage::Back));
         if (canReload) menu.addAction(pageAction(QWebEnginePage::Reload));
-        menu.addAction(pageAction(QWebEnginePage::Copy));
-        menu.addAction(tr("Delete Tab"), this, &WebWidget::deleteTab);
-        menu.addAction(pageAction(QWebEnginePage::InspectElement));
-        menu.exec(mapToGlobal(event->pos()));
-    } else {
-        QWebEngineView::contextMenuEvent(event);
+        menu.addSeparator();
+        menu.addAction(tr("Open DevTools"), this, launchDevTools);
+
+        menu.exec(event->globalPos());
+        return;
     }
+
+    // 3. Standard page menu (canDelete == false)
+    pageAction(QWebEnginePage::ViewSource)->setVisible(false);
+    pageAction(QWebEnginePage::SavePage)->setVisible(false);
+
+    QMenu *stdMenu = createStandardContextMenu();
+    stdMenu->addSeparator();
+    stdMenu->addAction(tr("Open DevTools"), this, launchDevTools);
+
+    stdMenu->exec(event->globalPos());
+    delete stdMenu;
 }
+
 
 void WebWidget::openLinkInNewTab()
 {
@@ -235,7 +269,8 @@ void WebWidget::openLinkInNewTab()
 void WebWidget::pageLoaded(bool ok)
 {
     if (ok) {
-        QString title = this->title().split(QRegularExpression("\\s+")).value(0);
+        static QRegularExpression re("\\s+");
+        QString title = this->title().split(re).value(0);
         if (title.isEmpty()) {
             QString path = this->url().path();
             title = QFileInfo(path).fileName();
